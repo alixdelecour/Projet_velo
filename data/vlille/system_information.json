@@ -2,13 +2,10 @@
     "ttl": 0,
     "version": "2.3",
     "data": {
-        "vehicle_types": [
-            {
-                "vehicle_type_id": "bike",
-                "form_factor": "bicycle",
-                "propulsion_type": "human"
-            }
-        ]
+        "language": "fr",
+        "timezone": "Europe/Paris",
+        "system_id": "v_lille",
+        "name": "V'lille"
     },
-    "last_updated": 1795690807
+    "last_updated": 1795690864
 }

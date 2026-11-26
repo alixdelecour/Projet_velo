@@ -4,11 +4,17 @@ import requests
 import os
 from models import Station
 
+import argparse
+
+if __package__:
+    from .config import DEFAULTS
+else:
+    from projet_velo.config import DEFAULTS
 
 URL = "https://media.ilevia.fr/opendata/gbfs.json"          # URL de l'API GBFS
 
 
-def init() :
+def init(force: bool = False) :
     """
     Prépare l'outil : 
     configuration de config.yaml, 
@@ -16,13 +22,18 @@ def init() :
     premiers téléchargements des données depuis l'API GBFS.
 
     Paramètres:
-        Aucun
+        force: réinitialise les fichiers même si le dossier data existe déjà.
 
     Retourne:
         Aucun
     """
-    with open("config.yaml", "w", encoding="utf-8") as fichier:     # Ouverture du fichier "config.yaml" en mode écriture avec encodage UTF-8
-        yaml.dump({"url": URL}, fichier)                            # Écriture de l'URL dans le fichier YAML avec la possibilité d'utiliser des caractères Unicode
+
+    if os.path.exists("data") and not force:
+        print("La configuration existe déjà. Utilisez l'option --force pour forcer l'initialisation.")
+        return
+
+    with open("config.yaml", "w", encoding="utf-8") as fichier:
+        yaml.safe_dump(DEFAULTS, fichier, allow_unicode=True, sort_keys=False)
 
 
     os.makedirs("data", exist_ok=True)                              # Création du dossier "data"
@@ -61,6 +72,9 @@ def init() :
     donnees_vehicle_types = response_vehicle_types.json()
     with open("data/vlille/vehicle_types.json", "w", encoding="utf-8") as fichier:
         json.dump(donnees_vehicle_types, fichier, indent=4, ensure_ascii=False)
+        
+    print("Configuration créée : config.yaml")
+    print("Dossier de données 'data' créé avec les fichiers JSON téléchargés depuis l'API GBFS.")
 
 
 
@@ -82,9 +96,18 @@ def lire_stations(donnees: dict) -> list[Station]:
 
 
 if __name__ == "__main__":
-    init()
+    parser = argparse.ArgumentParser(description="Initialise le projet Vlille.")
+    parser.add_argument("--force", help="force l'initialisation même si le dossier data existe déjà", action="store_true")
+    init(force=parser.parse_args().force)
+    #init()
     with open("data/vlille/station_information.json", encoding="utf-8") as f:
         donnees = json.load(f)
     stations = lire_stations(donnees)
     print(len(stations))
     print(stations[0])
+
+
+    
+
+if __name__ == "__main__":
+    
