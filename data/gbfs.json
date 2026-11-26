@@ -9,19 +9,19 @@
                     "url": "https://media.ilevia.fr/opendata/station_information.json"
                 },
                 {
-                    "name": "system_information",
-                    "url": "https://media.ilevia.fr/opendata/system_information.json"
+                    "name": "vehicle_types",
+                    "url": "https://media.ilevia.fr/opendata/vehicle_types.json"
                 },
                 {
                     "name": "station_status",
                     "url": "https://media.ilevia.fr/opendata/station_status.json"
                 },
                 {
-                    "name": "vehicle_types",
-                    "url": "https://media.ilevia.fr/opendata/vehicle_types.json"
+                    "name": "system_information",
+                    "url": "https://media.ilevia.fr/opendata/system_information.json"
                 }
             ]
         }
     },
-    "last_updated": 1795509004
+    "last_updated": 1795689721
 }

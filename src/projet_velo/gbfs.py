@@ -59,3 +59,5 @@ def init() :
     donnees_vehicle_types = response_vehicle_types.json()
     with open("data/vlille/vehicle_types.json", "w") as fichier:
         json.dump(donnees_vehicle_types, fichier, indent=4, ensure_ascii=False)
+
+init()
