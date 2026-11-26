@@ -1,0 +1,61 @@
+import json
+import yaml
+import requests
+import os
+
+URL = "https://media.ilevia.fr/opendata/gbfs.json"          # URL de l'API GBFS
+
+
+def init() :
+    """
+    Prépare l'outil : 
+    configuration de config.yaml, 
+    dossier de données avec les fichiers de données en json, 
+    premiers téléchargements des données depuis l'API GBFS.
+
+    Paramètres:
+        Aucun
+
+    Retourne:
+        Aucun
+    """
+    with open("config.yaml", "w") as fichier:                       # Ouverture du fichier "config.yaml" en mode écriture avec encodage UTF-8
+        yaml.dump({"url": URL}, fichier)                            # Écriture de l'URL dans le fichier YAML avec la possibilité d'utiliser des caractères Unicode
+
+
+    os.makedirs("data", exist_ok=True)                              # Création du dossier "data"
+    try:
+        response = requests.get(URL)                                # Récupération des données depuis l'API GBFS
+    except requests.exceptions.ConnectionError:
+        print("Avertissement : impossible de se connecter à l'API GBFS.")
+        return
+    response.raise_for_status()                                     # Lève une exception si le serveur renvoie un statut HTTP d'erreur (4xx/5xx) ; sinon, l'exécution continue.
+
+    # Ecriture des données dans un fichier JSON
+    donnees = response.json()
+    with open("data/gbfs.json", "w") as fichier:                    # Ouverture du fichier "gbfs.json" en mode écriture avec encodage UTF-8
+        json.dump(donnees, fichier, indent=4, ensure_ascii=False)   # Écriture des données JSON dans le fichier avec une indentation de 4 espaces et en conservant les caractères non ASCII
+
+    # Téléchargement des fishiers qui ne changent pas souvent
+    os.makedirs("data/vlille", exist_ok=True)                       # Création du dossier "data/vlille"
+
+    # system_information.json
+    URL_system_information = response.json()["data"]["en"]["feeds"][0]["url"]                   # Récupération de l'URL du flux "system_information" depuis les données JSON
+    response_system_information = requests.get(URL_system_information)                          # Récupération des données depuis l'URL du flux "system_information"
+    donnees_system_information = response_system_information.json()                             # Conversion de la réponse en JSON
+    with open("data/vlille/system_information.json", "w") as fichier:                           # Ouverture du fichier "system_information.json" en mode écriture avec encodage UTF-8
+        json.dump(donnees_system_information, fichier, indent=4, ensure_ascii=False)            # Écriture des données JSON dans le fichier avec une indentation de 4 espaces et en conservant les caractères non ASCII
+
+    # station_information.json
+    URL_station_information = response.json()["data"]["en"]["feeds"][1]["url"]                  # Récupération de l'URL du flux "station_information" depuis les données JSON
+    response_station_information = requests.get(URL_station_information)                        # Récupération des données depuis l'URL du flux "station_information"
+    donnees_station_information = response_station_information.json()                           # Conversion de la réponse en JSON
+    with open("data/vlille/station_information.json", "w") as fichier:                         # Ouverture du fichier "station_information.json" en mode écriture avec encodage UTF-8
+        json.dump(donnees_station_information, fichier, indent=4, ensure_ascii=False)          # Écriture des données JSON dans le fichier avec une indentation de 4 espaces et en conservant les caractères non ASCII
+
+    # vehicle_types.json
+    URL_vehicle_types = response.json()["data"]["en"]["feeds"][2]["url"]
+    response_vehicle_types = requests.get(URL_vehicle_types)
+    donnees_vehicle_types = response_vehicle_types.json()
+    with open("data/vlille/vehicle_types.json", "w") as fichier:
+        json.dump(donnees_vehicle_types, fichier, indent=4, ensure_ascii=False)
