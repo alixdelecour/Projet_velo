@@ -2270,7 +2270,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "CHU - Eurasanté",
+                "name": "CHU - EurasantÃ©",
                 "capacity": 28,
                 "station_id": "174",
                 "lat": 50.607664,
@@ -2292,7 +2292,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "Sainte Hélène",
+                "name": "Sainte HÃ©lÃ¨ne",
                 "capacity": 12,
                 "station_id": "185",
                 "lat": 50.65722,
@@ -2435,7 +2435,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "Chaude Rivière",
+                "name": "Chaude RiviÃ¨re",
                 "capacity": 15,
                 "station_id": "161",
                 "lat": 50.634417,
@@ -2446,7 +2446,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "Faculté de médecine",
+                "name": "FacultÃ© de mÃ©decine",
                 "capacity": 16,
                 "station_id": "176",
                 "lat": 50.604499,
@@ -2479,7 +2479,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "Tranquillité",
+                "name": "TranquillitÃ©",
                 "capacity": 20,
                 "station_id": "167",
                 "lat": 50.626107,
@@ -2512,7 +2512,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "Pavé de Lille ",
+                "name": "PavÃ© de Lille ",
                 "capacity": 20,
                 "station_id": "270",
                 "lat": 50.664211,
@@ -2567,7 +2567,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "Résistance",
+                "name": "RÃ©sistance",
                 "capacity": 20,
                 "station_id": "303",
                 "lat": 50.60709,
@@ -2611,7 +2611,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "Fer à cheval",
+                "name": "Fer Ã  cheval",
                 "capacity": 20,
                 "station_id": "267",
                 "lat": 50.670155,
@@ -2732,7 +2732,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "Georges Potié",
+                "name": "Georges PotiÃ©",
                 "capacity": 20,
                 "station_id": "199",
                 "lat": 50.612899,
@@ -2864,7 +2864,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "Cité Marianne",
+                "name": "CitÃ© Marianne",
                 "capacity": 12,
                 "station_id": "187",
                 "lat": 50.61843,
@@ -2919,7 +2919,7 @@
                 "is_virtual_station": false
             },
             {
-                "name": "Hellu - Épine",
+                "name": "Hellu - Ã‰pine",
                 "capacity": 14,
                 "station_id": "318",
                 "lat": 50.61946,
@@ -2953,5 +2953,5 @@
             }
         ]
     },
-    "last_updated": 1795690863
+    "last_updated": 1795690806
 }
