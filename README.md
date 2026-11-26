@@ -1,2 +1,23 @@
 # Projet_velo
 Projet vélo en langage interprété avec les boyz tiki tiki yara yara
+
+## Utilisation
+
+Installez la commande dans l'environnement virtuel du projet, puis activez-le :
+
+```powershell
+uv sync
+.\.venv\Scripts\Activate.ps1
+```
+
+Initialisez le projet avec :
+
+```powershell
+velo init
+```
+
+Pour forcer la réinitialisation et le téléchargement des données :
+
+```powershell
+velo init --force
+```
