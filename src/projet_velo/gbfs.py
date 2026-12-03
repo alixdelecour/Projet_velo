@@ -51,23 +51,17 @@ def init(force: bool = False) :
     os.makedirs("data/vlille", exist_ok=True)                       # Création du dossier "data/vlille"
 
     # station_information.json
-    URL_station_information = response.json()["data"]["en"]["feeds"][0]["url"]                  # Récupération de l'URL du flux "station_information" depuis les données JSON
-    response_station_information = requests.get(URL_station_information)                        # Récupération des données depuis l'URL du flux "station_information"
-    donnees_station_information = response_station_information.json()                           # Conversion de la réponse en JSON
+    donnees_station_information = telecharger_flux("station_information")                          # Utilisation de la fonction telecharger_flux pour récupérer les données du flux "station_information"
     with open("data/vlille/station_information.json", "w", encoding="utf-8") as fichier:       # Ouverture du fichier "station_information.json" en mode écriture avec encodage UTF-8
         json.dump(donnees_station_information, fichier, indent=4, ensure_ascii=False)
 
     # system_information.json
-    URL_system_information = response.json()["data"]["en"]["feeds"][1]["url"]                   # Récupération de l'URL du flux "system_information" depuis les données JSON
-    response_system_information = requests.get(URL_system_information)                          # Récupération des données depuis l'URL du flux "system_information"
-    donnees_system_information = response_system_information.json()                             # Conversion de la réponse en JSON
+    donnees_system_information = telecharger_flux("system_information")                            # Utilisation de la fonction telecharger_flux pour récupérer les données du flux "system_information"
     with open("data/vlille/system_information.json", "w", encoding="utf-8") as fichier:         # Ouverture du fichier "system_information.json" en mode écriture avec encodage UTF-8
         json.dump(donnees_system_information, fichier, indent=4, ensure_ascii=False)            # Écriture des données JSON dans le fichier avec une indentation de 4 espaces et en conservant les caractères non ASCII
 
     # vehicle_types.json
-    URL_vehicle_types = response.json()["data"]["en"]["feeds"][3]["url"]
-    response_vehicle_types = requests.get(URL_vehicle_types)
-    donnees_vehicle_types = response_vehicle_types.json()
+    donnees_vehicle_types = telecharger_flux("vehicle_types")                                     # Utilisation de la fonction telecharger_flux pour récupérer les données du flux "vehicle_types"
     with open("data/vlille/vehicle_types.json", "w", encoding="utf-8") as fichier:
         json.dump(donnees_vehicle_types, fichier, indent=4, ensure_ascii=False)
         
