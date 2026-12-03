@@ -1,7 +1,7 @@
 """Commande velo alerts."""
 
 from projet_velo import etat, gbfs
-from projet_velo.commands import avertir_si_ancien, contexte, noms_stations
+from projet_velo.command import avertir_si_ancien, contexte, noms_stations
 from projet_velo.config import resolve
 
 

@@ -1,7 +1,7 @@
 """Commande velo favorites."""
 
 from projet_velo import etat, gbfs, storage
-from projet_velo.commands import contexte, noms_stations
+from projet_velo.command import contexte, noms_stations
 from projet_velo.errors import UsageError
 
 MAX_FAVORIS = 10

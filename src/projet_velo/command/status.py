@@ -1,7 +1,7 @@
 """Commande velo status."""
 
-from projet_velo import etat, gbfs
-from projet_velo.commands import avertir_si_ancien, contexte
+from projet_velo import gbfs
+from projet_velo.command import avertir_si_ancien, contexte
 
 
 def run(args) -> None:
@@ -10,10 +10,13 @@ def run(args) -> None:
     avertir_si_ancien(net_dir, config)
 
     date, statuts = gbfs.telecharger_statuts(config["network"]["gbfs_url"])
-    r = etat.resume(statuts, config["alerts"]["low_bikes"], config["alerts"]["low_docks"])
+    donnees = gbfs.telecharger_flux("station_status")
+    r = gbfs.lire_etats(donnees)
 
     print(f"{config['network']['name']} - données du {date.astimezone():%d/%m/%Y à %H:%M}")
     print(f"Stations   en service {r['en_service']} / {r['total']}   hors service {r['hors_service']}")
     print(f"           vides {r['vides']}   pleines {r['pleines']}")
     print(f"Vélos      disponibles {r['velos']}   places libres {r['places']}")
     print(f"           taux de remplissage {r['taux']} %")
+
+

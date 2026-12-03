@@ -4,6 +4,8 @@ import argparse
 import sys
 
 from projet_velo import gbfs
+from projet_velo import command
+from command import status
 from projet_velo.errors import VeloError
 
 
@@ -25,6 +27,8 @@ def main() -> None:
     try:
         if args.command == "init":
             gbfs.init(force=args.force)
+        elif args.command == "status":
+            command/status.run()
         else:
             print(f"Commande : {args.command}")
     except VeloError as erreur:
