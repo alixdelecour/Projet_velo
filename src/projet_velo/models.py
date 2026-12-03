@@ -26,6 +26,19 @@ class StationStatus :
 
 
 
-if __name__ == "__main__":
-    test = Station("1", "Metropole Europeenne de Lille (CB)", 36, 50.641926, 3.075992)
-    print(test)
+@dataclass
+class Snapshot:
+    """Relevé : l'état de toutes les stations à un instant donné."""
+
+    timestamp: datetime
+    statuses: list[StationStatus]
+
+
+@dataclass
+class Period:
+    """Période : suite de relevés enregistrés sans interruption."""
+
+    number: int
+    start: datetime
+    end: datetime
+    n_snapshots: int
