@@ -104,10 +104,4 @@ if __name__ == "__main__":
         donnees = json.load(f)
     stations = lire_stations(donnees)
     print(len(stations))
-    print(stations[0])
-
-
-    
-
-if __name__ == "__main__":
-    
+    print(stations[0])   

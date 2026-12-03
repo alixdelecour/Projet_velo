@@ -25,6 +25,9 @@ def main() -> None:
     try:
         if args.command == "init":
             gbfs.init(force=args.force)
+        elif args.command == "status":
+            # Handle status command
+            pass
         else:
             print(f"Commande : {args.command}")
     except VeloError as erreur:
