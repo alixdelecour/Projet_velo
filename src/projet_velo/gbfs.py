@@ -1,15 +1,13 @@
 import json
-import yaml
-import requests
 import os
-from models import Station
+from datetime import datetime
 
-import argparse
+import requests
+import yaml
 
-if __package__:
-    from .config import DEFAULTS
-else:
-    from projet_velo.config import DEFAULTS
+from projet_velo.config import DEFAULTS
+from projet_velo.errors import NetworkError
+from projet_velo.models import Station, StationStatus
 
 URL = "https://media.ilevia.fr/opendata/gbfs.json"          # URL de l'API GBFS
 
@@ -94,14 +92,59 @@ def lire_stations(donnees: dict) -> list[Station]:
         stations.append(station)
     return stations
 
+def lire_etats(donnees: dict) -> list[StationStatus]:
+    """Transforme le JSON de station_status en liste de StationStatus."""
+    etats = []
+    for element in donnees["data"]["stations"]:
+        etat = StationStatus(
+            station_id=element["station_id"],
+            bikes_available=element["num_bikes_available"],
+            docks_available=element["num_docks_available"],
+            is_installed=element["is_installed"],
+            is_renting=element["is_renting"],
+            is_returning=element["is_returning"],
+            last_reported=datetime.fromtimestamp(element["last_reported"]).astimezone(),
+        )
+        etats.append(etat)
+    return etats
 
+def telecharger_flux(nom_flux: str) -> dict:
+    """Télécharge un flux GBFS en le cherchant par son nom dans gbfs.json.
+
+    Paramètres:
+        nom_flux: nom du flux, par exemple "station_status" ou "station_information".
+
+    Retourne:
+        Le JSON du flux sous forme de dictionnaire.
+    """
+    try:
+        reponse = requests.get(URL, timeout=10)
+        reponse.raise_for_status()
+        sommaire = reponse.json()
+
+        url_flux = None
+        for flux in sommaire["data"]["en"]["feeds"]:
+            if flux["name"] == nom_flux:
+                url_flux = flux["url"]
+        if url_flux is None:
+            raise NetworkError(f"Le flux {nom_flux} est introuvable dans gbfs.json.")
+        
+        reponse_flux = requests.get(url_flux, timeout=10)
+        reponse_flux.raise_for_status()
+        return reponse_flux.json()
+
+    except requests.RequestException as erreur:
+        raise NetworkError(f"Impossible de télécharger {nom_flux} : {erreur}") from erreur
+    
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Initialise le projet Vlille.")
-    parser.add_argument("--force", help="force l'initialisation même si le dossier data existe déjà", action="store_true")
-    init(force=parser.parse_args().force)
-    #init()
-    with open("data/vlille/station_information.json", encoding="utf-8") as f:
-        donnees = json.load(f)
+    # init()
+
+    donnees = telecharger_flux("station_information")
     stations = lire_stations(donnees)
     print(len(stations))
-    print(stations[0])   
+    print(stations[0])
+
+    donnees_status = telecharger_flux("station_status")
+    etats = lire_etats(donnees_status)
+    print(len(etats))
+    print(etats[0])
