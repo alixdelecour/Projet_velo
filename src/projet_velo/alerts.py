@@ -2,16 +2,6 @@ from dataclasses import dataclass, field
 from .models import Station, StationStatus
 
 @dataclass
-class Alert:
-    station: Station
-    status: StationStatus
-    message: str
-
-
-from dataclasses import dataclass, field
-from .models import Station, StationStatus
-
-@dataclass
 class Alerts:
     """Stations en alerte, classées par type."""
     out_of_service: list[tuple[Station, StationStatus]] = field(default_factory=list)
