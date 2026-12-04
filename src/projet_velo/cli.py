@@ -6,7 +6,9 @@ import sys
 from projet_velo import gbfs
 from projet_velo.command import status
 from projet_velo.command import station
+from projet_velo.command import collect
 from projet_velo.errors import VeloError
+
 
 
 def main() -> None:
@@ -30,6 +32,17 @@ def main() -> None:
     )
     commande_search.add_argument("texte", help="texte à rechercher")
     sous_commandes.add_parser("status", help="état du réseau")
+    
+    commande_collect = sous_commandes.add_parser(
+        "collect", help="enregistre l'état du réseau à intervalle régulier"
+    )
+    commande_collect.add_argument(
+        "--interval", type=int, help="secondes entre deux relevés (minimum 60)"
+    )
+    arret = commande_collect.add_mutually_exclusive_group()
+    arret.add_argument("--duration", help="arrêt après une durée, par exemple 3h")
+    arret.add_argument("--until", help='arrêt à une date, format "AAAA-MM-JJ HH:MM"')
+    arret.add_argument("--once", action="store_true", help="un seul relevé, puis arrêt")
 
     args = parser.parse_args()
 
@@ -43,6 +56,8 @@ def main() -> None:
                 station.commande_station_list()
             elif args.station_command == "search":
                 station.commande_station_search(args.texte)
+        elif args.command == "collect":
+            collect.run(args)
         else:
             print(f"Commande : {args.command}")
     except VeloError as erreur:
