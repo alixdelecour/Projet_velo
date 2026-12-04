@@ -1,10 +1,21 @@
 """Commande velo favorites."""
 
-from projet_velo import etat, gbfs, storage
+from projet_velo import gbfs, storage
 from projet_velo.command import contexte, noms_stations
 from projet_velo.errors import UsageError
 
 MAX_FAVORIS = 10
+
+
+def etat_station(s, low_bikes: int, low_docks: int) -> str:
+    """Texte court décrivant l'état d'une station ('' si tout va bien)."""
+    if not (s.is_installed and s.is_renting and s.is_returning):
+        return "hors service"
+    if s.bikes_available <= low_bikes:
+        return "vide"
+    if s.docks_available <= low_docks:
+        return "pleine"
+    return ""
 
 
 def run(args) -> None:
@@ -37,11 +48,14 @@ def run(args) -> None:
             return
         _, statuts = gbfs.telecharger_statuts(config["network"]["gbfs_url"])
         par_id = {s.station_id: s for s in statuts}
+        low_bikes = config["alerts"]["low_bikes"]
+        low_docks = config["alerts"]["low_docks"]
+
         print(f"{'ID':<6}{'Station':<40}{'Vélos':>6}{'Places':>8}")
         for station_id in favoris:
             s = par_id.get(station_id)
             if s is None:
                 print(f"{station_id:<6}{noms.get(station_id, '?'):<40}  (pas de données)")
                 continue
-            texte = etat.etat(s, config["alerts"]["low_bikes"], config["alerts"]["low_docks"])
+            texte = etat_station(s, low_bikes, low_docks)
             print(f"{station_id:<6}{noms[station_id]:<40}{s.bikes_available:>6}{s.docks_available:>8}  {texte}")
