@@ -5,6 +5,7 @@ import sys
 
 from projet_velo import gbfs
 from projet_velo.command import status
+from projet_velo.command import station
 from projet_velo.errors import VeloError
 
 
@@ -19,6 +20,15 @@ def main() -> None:
         help="force l'initialisation même si le dossier data existe déjà",
         action="store_true",
     )
+    commande_station = sous_commandes.add_parser("station", help="gestion des stations")
+    sous_commandes_station = commande_station.add_subparsers(
+        dest="station_command", required=True
+    )
+    sous_commandes_station.add_parser("list", help="affiche toutes les stations")
+    commande_search = sous_commandes_station.add_parser(
+        "search", help="recherche une station par son nom"
+    )
+    commande_search.add_argument("texte", help="texte à rechercher")
     sous_commandes.add_parser("status", help="état du réseau")
 
     args = parser.parse_args()
@@ -28,6 +38,11 @@ def main() -> None:
             gbfs.init(force=args.force)
         elif args.command == "status":
             status.run(args)
+        elif args.command == "station":
+            if args.station_command == "list":
+                station.commande_station_list()
+            elif args.station_command == "search":
+                station.commande_station_search(args.texte)
         else:
             print(f"Commande : {args.command}")
     except VeloError as erreur:
