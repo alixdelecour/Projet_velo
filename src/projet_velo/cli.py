@@ -8,6 +8,7 @@ from projet_velo.command import alerts
 from projet_velo.command import status
 from projet_velo.command import station
 from projet_velo.command import collect
+from projet_velo.command import history
 from projet_velo.command import refresh
 from projet_velo.errors import VeloError
 
@@ -61,6 +62,10 @@ def main() -> None:
         help="seuil de places libres",
     )
 
+    commande_history = sous_commandes.add_parser("history", help="périodes et relevés enregistrés")
+    commande_history.add_argument("--from", dest="date_from", help="date de début AAAA-MM-JJ")
+    commande_history.add_argument("--to", dest="date_to", help="date de fin AAAA-MM-JJ")
+
     args = parser.parse_args()
 
 
@@ -68,6 +73,8 @@ def main() -> None:
     try:
         if args.command == "init":
             gbfs.init(force=args.force)
+        elif args.command == "history":
+            history.run(args)
         elif args.command == "status":
             status.run(args)
         elif args.command == "alerts":
