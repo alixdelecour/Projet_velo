@@ -23,3 +23,9 @@ Pour forcer la réinitialisation et le téléchargement des données :
 ```powershell
 velo init --force
 ```
+
+Pour actualiser les informations des stations sans réinitialiser l'outil :
+
+```powershell
+velo refresh
+```

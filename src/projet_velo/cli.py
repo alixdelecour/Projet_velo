@@ -6,6 +6,7 @@ import sys
 from projet_velo import gbfs
 from projet_velo.command import status
 from projet_velo.command import station
+from projet_velo.command import refresh
 from projet_velo.errors import VeloError
 
 
@@ -29,6 +30,7 @@ def main() -> None:
         "search", help="recherche une station par son nom"
     )
     commande_search.add_argument("texte", help="texte à rechercher")
+    sous_commandes.add_parser("refresh", help="actualise les données des stations")
     sous_commandes.add_parser("status", help="état du réseau")
 
     args = parser.parse_args()
@@ -43,6 +45,8 @@ def main() -> None:
                 station.commande_station_list()
             elif args.station_command == "search":
                 station.commande_station_search(args.texte)
+        elif args.command == "refresh":
+            refresh.run()
         else:
             print(f"Commande : {args.command}")
     except VeloError as erreur:
