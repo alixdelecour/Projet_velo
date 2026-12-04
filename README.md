@@ -23,3 +23,15 @@ Pour forcer la réinitialisation et le téléchargement des données :
 ```powershell
 velo init --force
 ```
+
+Pour afficher les stations hors service, vides ou presque vides, et pleines ou presque pleines :
+
+```powershell
+velo alerts
+```
+
+Les seuils sont lus dans `config.yaml`. Ils peuvent être remplacés pour une exécution :
+
+```powershell
+velo alerts --lowbikes 3 --low-docks 4
+```
