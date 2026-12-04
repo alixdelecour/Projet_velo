@@ -54,6 +54,57 @@ def compute_alerts(
     return alerts
 
 
+def _format_section(
+    title: str,
+    value_label: str,
+    rows: list[tuple[str, str, str]],
+) -> list[str]:
+    id_width = max(len("ID"), *(len(row[0]) for row in rows))
+    name_width = max(len("STATION"), *(len(row[1]) for row in rows))
+    value_width = max(len(value_label), *(len(row[2]) for row in rows))
+
+    lines = [
+        f"  {title} · {len(rows)}",
+        f"  {'ID':>{id_width}}  {'STATION':<{name_width}}  {value_label:>{value_width}}",
+        f"  {'-' * id_width}  {'-' * name_width}  {'-' * value_width}",
+    ]
+    lines.extend(
+        f"  {station_id:>{id_width}}  {station_name:<{name_width}}  {value:>{value_width}}"
+        for station_id, station_name, value in rows
+    )
+    return lines
+
+
+def _out_of_service_reason(status: StationStatus) -> str:
+    reasons = []
+    if not status.is_installed:
+        reasons.append("non installée")
+    if not status.is_renting:
+        reasons.append("location arrêtée")
+    if not status.is_returning:
+        reasons.append("retour arrêté")
+    return ", ".join(reasons)
+
+
+def _print_panel(network: str, date: datetime, sections: list[list[str]]) -> None:
+    lines = [
+        f"  {network.upper()}  /  ALERTES",
+        f"  Données du {date:%d/%m/%Y à %H:%M}",
+    ]
+    if sections:
+        for section in sections:
+            lines.append("")
+            lines.extend(section)
+    else:
+        lines.extend(["", "  * Aucune alerte actuellement."])
+
+    width = max(len(line) for line in lines)
+    print(f"+{'-' * (width + 2)}+")
+    for line in lines:
+        print(f"| {line:<{width}} |")
+    print(f"+{'-' * (width + 2)}+")
+
+
 def run(args) -> None:
     """Affiche les alertes des stations du réseau."""
     config, net_dir = contexte()
@@ -67,27 +118,36 @@ def run(args) -> None:
     statuts = gbfs.lire_etats(donnees)
     alertes = compute_alerts(statuts, low_bikes, low_docks)
     date = datetime.fromtimestamp(donnees["last_updated"]).astimezone()
-
-    print(f"{config['network']['name']} - alertes du {date:%d/%m/%Y à %H:%M}")
-    if alertes.is_empty():
-        print("Aucune alerte.")
-        return
-
-    def nom(status: StationStatus) -> str:
-        return f"{status.station_id} {noms.get(status.station_id, '?')}"
-
+    sections = []
     if alertes.out_of_service:
-        stations = ", ".join(nom(status) for status in alertes.out_of_service)
-        print(f"Hors service ({len(alertes.out_of_service)}) {stations}")
+        rows = [
+            (
+                status.station_id,
+                noms.get(status.station_id, "?"),
+                _out_of_service_reason(status),
+            )
+            for status in alertes.out_of_service
+        ]
+        sections.append(_format_section("HORS SERVICE", "MOTIF", rows))
     if alertes.empty:
-        stations = ", ".join(
-            f"{nom(status)} ({status.bikes_available})"
+        rows = [
+            (
+                status.station_id,
+                noms.get(status.station_id, "?"),
+                str(status.bikes_available),
+            )
             for status in alertes.empty
-        )
-        print(f"Vide ou presque ({len(alertes.empty)}) {stations}")
+        ]
+        sections.append(_format_section("PEU DE VÉLOS", "VÉLOS", rows))
     if alertes.full:
-        stations = ", ".join(
-            f"{nom(status)} ({status.docks_available} place)"
+        rows = [
+            (
+                status.station_id,
+                noms.get(status.station_id, "?"),
+                str(status.docks_available),
+            )
             for status in alertes.full
-        )
-        print(f"Pleine ou presque ({len(alertes.full)}) {stations}")
+        ]
+        sections.append(_format_section("PEU DE PLACES LIBRES", "PLACES", rows))
+
+    _print_panel(config["network"]["name"], date, sections)
