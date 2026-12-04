@@ -6,6 +6,9 @@ import sys
 from projet_velo import gbfs
 from projet_velo.command import status
 from projet_velo.errors import VeloError
+from projet_velo.command import refresh
+from projet_velo.command import alerts
+from projet_velo.command import favorites
 
 
 def main() -> None:
@@ -28,6 +31,12 @@ def main() -> None:
             gbfs.init(force=args.force)
         elif args.command == "status":
             status.run(args)
+        elif args.command == "refresh":
+            refresh.refresh()
+        elif args.command == "alerts":
+            alerts.run(args)
+        elif args.command == "favorites":
+            favorites.run(args)
         else:
             print(f"Commande : {args.command}")
     except VeloError as erreur:
