@@ -1,19 +1,10 @@
 import json
-import os
 from datetime import datetime
-<<<<<<< HEAD
 from pathlib import Path
-=======
->>>>>>> origin/main
 
 import requests
-import yaml
 
-<<<<<<< HEAD
-from projet_velo.config import CONFIG_PATH, DEFAULTS, load_config, write_default_config
-=======
-from projet_velo.config import DEFAULTS
->>>>>>> origin/main
+from projet_velo.config import CONFIG_PATH, load_config, write_default_config
 from projet_velo.errors import NetworkError
 from projet_velo.models import Station, StationStatus
 
@@ -64,46 +55,18 @@ def init(force: bool = False):
     net_dir.mkdir(parents=True, exist_ok=True)
 
     # station_information.json
-<<<<<<< HEAD
-    URL_station_information = response.json()["data"]["en"]["feeds"][0][
-        "url"]  # Récupération de l'URL du flux "station_information" depuis les données JSON
-    response_station_information = requests.get(
-        URL_station_information)  # Récupération des données depuis l'URL du flux "station_information"
-    donnees_station_information = response_station_information.json()  # Conversion de la réponse en JSON
-    with open(net_dir / "station_information.json", "w",
-              encoding="utf-8") as fichier:  # Ouverture du fichier "station_information.json" en mode écriture avec encodage UTF-8
-        json.dump(donnees_station_information, fichier, indent=4, ensure_ascii=False)
-
-    # system_information.json
-    URL_system_information = response.json()["data"]["en"]["feeds"][1][
-        "url"]  # Récupération de l'URL du flux "system_information" depuis les données JSON
-    response_system_information = requests.get(
-        URL_system_information)  # Récupération des données depuis l'URL du flux "system_information"
-    donnees_system_information = response_system_information.json()  # Conversion de la réponse en JSON
-    with open(net_dir / "system_information.json", "w",
-              encoding="utf-8") as fichier:  # Ouverture du fichier "system_information.json" en mode écriture avec encodage UTF-8
-        json.dump(donnees_system_information, fichier, indent=4,
-                  ensure_ascii=False)  # Écriture des données JSON dans le fichier avec une indentation de 4 espaces et en conservant les caractères non ASCII
-
-    # vehicle_types.json
-    URL_vehicle_types = response.json()["data"]["en"]["feeds"][3]["url"]
-    response_vehicle_types = requests.get(URL_vehicle_types)
-    donnees_vehicle_types = response_vehicle_types.json()
-    with open(net_dir / "vehicle_types.json", "w", encoding="utf-8") as fichier:
-=======
     donnees_station_information = telecharger_flux("station_information")                          # Utilisation de la fonction telecharger_flux pour récupérer les données du flux "station_information"
-    with open("data/vlille/station_information.json", "w", encoding="utf-8") as fichier:       # Ouverture du fichier "station_information.json" en mode écriture avec encodage UTF-8
+    with open(net_dir / "station_information.json", "w", encoding="utf-8") as fichier:
         json.dump(donnees_station_information, fichier, indent=4, ensure_ascii=False)
 
     # system_information.json
     donnees_system_information = telecharger_flux("system_information")                            # Utilisation de la fonction telecharger_flux pour récupérer les données du flux "system_information"
-    with open("data/vlille/system_information.json", "w", encoding="utf-8") as fichier:         # Ouverture du fichier "system_information.json" en mode écriture avec encodage UTF-8
-        json.dump(donnees_system_information, fichier, indent=4, ensure_ascii=False)            # Écriture des données JSON dans le fichier avec une indentation de 4 espaces et en conservant les caractères non ASCII
+    with open(net_dir / "system_information.json", "w", encoding="utf-8") as fichier:
+        json.dump(donnees_system_information, fichier, indent=4, ensure_ascii=False)
 
     # vehicle_types.json
     donnees_vehicle_types = telecharger_flux("vehicle_types")                                     # Utilisation de la fonction telecharger_flux pour récupérer les données du flux "vehicle_types"
-    with open("data/vlille/vehicle_types.json", "w", encoding="utf-8") as fichier:
->>>>>>> origin/main
+    with open(net_dir / "vehicle_types.json", "w", encoding="utf-8") as fichier:
         json.dump(donnees_vehicle_types, fichier, indent=4, ensure_ascii=False)
 
     print(f"Configuration créée : {CONFIG_PATH}")
@@ -140,26 +103,6 @@ def lire_etats(donnees: dict) -> list[StationStatus]:
         etats.append(etat)
     return etats
 
-<<<<<<< HEAD
-def lire_etats(donnees: dict) -> list[StationStatus]:
-    """Transforme le JSON de station_status en liste de StationStatus."""
-    etats = []
-    for element in donnees["data"]["stations"]:
-        etat = StationStatus(
-            station_id=element["station_id"],
-            bikes_available=element["num_bikes_available"],
-            docks_available=element["num_docks_available"],
-            is_installed=element["is_installed"],
-            is_renting=element["is_renting"],
-            is_returning=element["is_returning"],
-            last_reported=datetime.fromtimestamp(element["last_reported"]).astimezone(),
-        )
-        etats.append(etat)
-    return etats
-
-
-=======
->>>>>>> origin/main
 def telecharger_flux(nom_flux: str) -> dict:
     """Télécharge un flux GBFS en le cherchant par son nom dans gbfs.json.
 
@@ -180,23 +123,14 @@ def telecharger_flux(nom_flux: str) -> dict:
                 url_flux = flux["url"]
         if url_flux is None:
             raise NetworkError(f"Le flux {nom_flux} est introuvable dans gbfs.json.")
-<<<<<<< HEAD
-
-=======
-        
->>>>>>> origin/main
         reponse_flux = requests.get(url_flux, timeout=10)
         reponse_flux.raise_for_status()
         return reponse_flux.json()
 
     except requests.RequestException as erreur:
         raise NetworkError(f"Impossible de télécharger {nom_flux} : {erreur}") from erreur
-<<<<<<< HEAD
 
 
-=======
-    
->>>>>>> origin/main
 if __name__ == "__main__":
     # init()
 

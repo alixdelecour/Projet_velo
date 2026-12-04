@@ -16,6 +16,8 @@ Initialisez le projet avec :
 velo init
 ```
 
+Lancez les commandes depuis la racine du projet. Les flux téléchargés sont stockés dans le dossier `data/`.
+
 Pour forcer la réinitialisation et le téléchargement des données :
 
 ```powershell

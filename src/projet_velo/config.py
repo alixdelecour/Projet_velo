@@ -15,7 +15,7 @@ DEFAULTS = {
         "name": "V'Lille",
         "gbfs_url": "https://media.ilevia.fr/opendata/gbfs.json",
     },
-    "data": {"folder": str(Path.home() / ".local" / "share" / "velo")},
+    "data": {"folder": "data"},
     "refresh": {"max_age_days": 7},
     "collect": {"interval_seconds": 120},
     "alerts": {"low_bikes": 2, "low_docks": 2},
