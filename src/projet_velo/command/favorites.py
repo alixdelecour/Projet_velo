@@ -35,18 +35,26 @@ def run(args) -> None:
         storage.save_favorites(net_dir, favoris)
         print(f"Ajouté : {noms[args.station_id]}")
 
-    elif args.action == "remove":
+    elif args.action in ("remove", "supprimer"):
         if args.station_id not in favoris:
             raise UsageError("Cette station n'est pas dans les favoris.")
         favoris.remove(args.station_id)
         storage.save_favorites(net_dir, favoris)
-        print("Retiré.")
+        print(f"Retiré : {noms.get(args.station_id, args.station_id)}")
+
+    elif args.action == "clear":
+        if not favoris:
+            print("La liste des favoris est déjà vide.")
+            return
+        storage.save_favorites(net_dir, [])
+        print("Tous les favoris ont été supprimés.")
 
     else:  # velo favorites tout seul : afficher l'état des favoris
         if not favoris:
             print("Aucun favori. Ajoutez-en avec : velo favorites add <id>")
             return
-        _, statuts = gbfs.telecharger_statuts(config["network"]["gbfs_url"])
+        donnees_status = gbfs.telecharger_flux("station_status")
+        statuts = gbfs.lire_etats(donnees_status)
         par_id = {s.station_id: s for s in statuts}
         low_bikes = config["alerts"]["low_bikes"]
         low_docks = config["alerts"]["low_docks"]
@@ -59,6 +67,7 @@ def run(args) -> None:
                 continue
             texte = etat_station(s, low_bikes, low_docks)
             print(f"{station_id:<6}{noms[station_id]:<40}{s.bikes_available:>6}{s.docks_available:>8}  {texte}")
+
 
 
 

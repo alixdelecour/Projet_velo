@@ -25,13 +25,16 @@ def main() -> None:
     sous_commandes.add_parser("status", help="état du réseau")
     sous_commandes.add_parser("refresh", help="met à jour les stations")
 
-    # velo favorites [add ID | remove ID]
+    # velo favorites [add ID | remove ID | supprimer ID | clear]
     commande_fav = sous_commandes.add_parser("favorites", help="gère vos stations préférées")
     actions = commande_fav.add_subparsers(dest="action")  # facultatif : sans action = afficher
     ajouter = actions.add_parser("add", help="ajoute une station")
     ajouter.add_argument("station_id")
     retirer = actions.add_parser("remove", help="retire une station")
     retirer.add_argument("station_id")
+    supprimer_fav = actions.add_parser("supprimer", help="supprime une station favorite")
+    supprimer_fav.add_argument("station_id")
+    actions.add_parser("clear", help="supprime toutes les stations favorites")
 
     # velo alerts [--low-bikes N] [--low-docks N]
     commande_alerts = sous_commandes.add_parser("alerts", help="signale les stations problématiques")
