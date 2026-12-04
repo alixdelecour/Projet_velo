@@ -9,6 +9,7 @@ projet-velo/
 __pycache__/
 *.py[cod]
 *.pyo
+command/__pycache__/
 
 # Configuration des éditeurs
 .vscode/
