@@ -59,3 +59,8 @@ def run(args) -> None:
                 continue
             texte = etat_station(s, low_bikes, low_docks)
             print(f"{station_id:<6}{noms[station_id]:<40}{s.bikes_available:>6}{s.docks_available:>8}  {texte}")
+
+
+
+
+
