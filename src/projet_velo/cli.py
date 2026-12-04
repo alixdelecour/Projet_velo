@@ -4,7 +4,7 @@ import argparse
 import sys
 
 from projet_velo import gbfs
-from projet_velo.command import alerts as alerts_command
+from projet_velo.command import alerts
 from projet_velo.command import status
 from projet_velo.command import station
 from projet_velo.errors import VeloError
@@ -34,6 +34,7 @@ def main() -> None:
     commande_alerts = sous_commandes.add_parser("alerts", help="alertes des stations")
     commande_alerts.add_argument(
         "--lowbikes",
+        dest="low_bikes",
         type=int,
         default=None,
         help="seuil de vélos disponibles",
@@ -47,13 +48,15 @@ def main() -> None:
 
     args = parser.parse_args()
 
+
+
     try:
         if args.command == "init":
             gbfs.init(force=args.force)
         elif args.command == "status":
             status.run(args)
         elif args.command == "alerts":
-            alerts_command.run(args)
+            alerts.run(args)
         elif args.command == "station":
             if args.station_command == "list":
                 station.commande_station_list()
