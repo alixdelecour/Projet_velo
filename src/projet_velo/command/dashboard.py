@@ -1,9 +1,12 @@
 """Tableau de bord temps réel du réseau."""
 
 import math
+import os
+import sys
 import time
 from datetime import datetime
 
+from rich.columns import Columns
 from rich.console import Console, Group, RenderableType
 from rich.live import Live
 from rich.panel import Panel
@@ -68,9 +71,9 @@ def _tableau_favoris(
     statuts_precedents_par_id = {
         statut.station_id: statut for statut in (statuts_precedents or [])
     }
-    tableau = Table(expand=True, show_lines=True)
+    tableau = Table(expand=True)
     tableau.add_column("ID", style="dim", no_wrap=True)
-    tableau.add_column("Station", ratio=2)
+    tableau.add_column("Station", ratio=2, no_wrap=True, overflow="ellipsis")
     tableau.add_column("Vélos", justify="right")
     tableau.add_column("Places libres", justify="right")
 
@@ -98,23 +101,15 @@ def _tableau_favoris(
     return tableau
 
 
-def _tableau_alertes(
+def _lignes_alertes(
     statuts: list[StationStatus],
     noms: dict[str, str],
     seuil_velos: int,
     seuil_places: int,
-) -> Table | Text:
+) -> list[tuple[str, str, str, str]]:
     alertes_calculees = alerts.compute_alerts(statuts, seuil_velos, seuil_places)
-    if alertes_calculees.is_empty():
-        return Text("Aucune alerte actuellement.", style="green")
-
-    tableau = Table(expand=True, show_lines=True)
-    tableau.add_column("Alerte", style="bold")
-    tableau.add_column("ID", style="dim", no_wrap=True)
-    tableau.add_column("Station", ratio=2)
-    tableau.add_column("Détail")
-
-    for libelle, groupe, detail in (
+    lignes = []
+    for libelle, groupe, formater_detail in (
         (
             "Hors service",
             alertes_calculees.out_of_service,
@@ -132,12 +127,37 @@ def _tableau_alertes(
         ),
     ):
         for statut in groupe:
-            tableau.add_row(
-                libelle,
-                statut.station_id,
-                Text(noms.get(statut.station_id, "?")),
-                detail(statut),
+            lignes.append(
+                (
+                    libelle,
+                    statut.station_id,
+                    noms.get(statut.station_id, "?"),
+                    formater_detail(statut),
+                )
             )
+    return lignes
+
+
+def _tableau_alertes(
+    lignes: list[tuple[str, str, str, str]],
+    decalage: int,
+    taille_page: int,
+) -> Table | Text:
+    if not lignes:
+        return Text("Aucune alerte actuellement.", style="green")
+
+    tableau = Table(expand=True)
+    tableau.add_column("Alerte", style="bold", no_wrap=True)
+    tableau.add_column("ID", style="dim", no_wrap=True)
+    tableau.add_column("Station", ratio=2, no_wrap=True, overflow="ellipsis")
+    tableau.add_column("Détail", no_wrap=True, overflow="ellipsis")
+    fin = min(decalage + taille_page, len(lignes))
+    tableau.title = f"Alertes {decalage + 1}–{fin} / {len(lignes)}"
+    debut = decalage
+    for libelle, id_station, nom_station, texte_detail in lignes[
+        debut : debut + taille_page
+    ]:
+        tableau.add_row(libelle, id_station, Text(nom_station), texte_detail)
     return tableau
 
 
@@ -149,8 +169,9 @@ def _composer_tableau_bord(
     statuts_precedents: list[StationStatus] | None,
     ids_favoris: list[str],
     noms: dict[str, str],
-    seuil_velos: int,
-    seuil_places: int,
+    lignes_alertes: list[tuple[str, str, str, str]],
+    decalage_alertes: int,
+    taille_page: int,
     erreur_reseau: str | None,
 ) -> Group:
     if releve is None:
@@ -177,29 +198,75 @@ def _composer_tableau_bord(
         contenu_favoris = _tableau_favoris(
             ids_favoris, noms, releve.statuses, statuts_precedents
         )
-        contenu_alertes = _tableau_alertes(
-            releve.statuses, noms, seuil_velos, seuil_places
-        )
+        contenu_alertes = _tableau_alertes(lignes_alertes, decalage_alertes, taille_page)
 
+    if lignes_alertes:
+        fin_alertes = min(decalage_alertes + taille_page, len(lignes_alertes))
+        texte_entete.append(
+            f"\nAlertes {decalage_alertes + 1}–{fin_alertes}/{len(lignes_alertes)} — "
+            "↑/↓, PgUp/PgDn, Home/End (Linux : j/k/p/n + Entrée)"
+        )
+    else:
+        texte_entete.append("\nAucune alerte à parcourir.")
     panneaux: list[RenderableType] = [
         Panel(
             texte_entete,
             title=Text(nom_reseau, style="bold cyan"),
-            border_style="cyan",
+            subtitle=(
+                Text("Erreur réseau — dernières données conservées", style="red")
+                if erreur_reseau
+                else None
+            ),
+            border_style="red" if erreur_reseau else "cyan",
         ),
-        Panel(contenu_stats, title="Réseau", border_style="blue"),
-        Panel(contenu_favoris, title="Favoris", border_style="magenta"),
+        Columns(
+            [
+                Panel(contenu_stats, title="Réseau", border_style="blue"),
+                Panel(contenu_favoris, title="Favoris", border_style="magenta"),
+            ],
+            equal=True,
+            expand=True,
+        ),
         Panel(contenu_alertes, title="Alertes", border_style="yellow"),
     ]
-    if erreur_reseau:
-        panneaux.append(
-            Panel(
-                Text(f"Erreur réseau : {erreur_reseau}", style="red"),
-                title="Données conservées",
-                border_style="red",
-            )
-        )
     return Group(*panneaux)
+
+
+def _lire_touche() -> str | None:
+    """Lit sans bloquer une touche de navigation du terminal."""
+    if os.name == "nt":
+        import msvcrt
+
+        if not msvcrt.kbhit():
+            return None
+        touche = msvcrt.getwch()
+        if touche in ("\x00", "\xe0"):
+            touche = msvcrt.getwch()
+            return {
+                "H": "haut",
+                "P": "bas",
+                "I": "page_haut",
+                "Q": "page_bas",
+                "G": "debut",
+                "O": "fin",
+            }.get(touche)
+        if touche == "\x03":
+            raise KeyboardInterrupt
+        return None
+
+    import select
+
+    if not sys.stdin.isatty() or not select.select([sys.stdin], [], [], 0)[0]:
+        return None
+    touche = sys.stdin.readline().strip().lower()
+    return {
+        "k": "haut",
+        "j": "bas",
+        "p": "page_haut",
+        "n": "page_bas",
+        "home": "debut",
+        "end": "fin",
+    }.get(touche)
 
 
 def run(options) -> None:
@@ -220,46 +287,90 @@ def run(options) -> None:
     terminal = Console()
     releve = None
     statuts_precedents = None
+    lignes_alertes = []
     erreur_reseau = None
     prochaine_actualisation = time.monotonic()
+    prochain_affichage = prochaine_actualisation
+    decalage_alertes = 0
 
     try:
-        with Live(console=terminal, screen=True, refresh_per_second=4) as affichage:
+        with Live(
+            console=terminal,
+            screen=True,
+            refresh_per_second=4,
+        ) as affichage:
             while True:
                 maintenant = time.monotonic()
+                affichage_modifie = False
                 if maintenant >= prochaine_actualisation:
                     try:
                         nouveau_releve = _telecharger_releve()
                     except NetworkError as erreur:
                         erreur_reseau = str(erreur)
+                        affichage_modifie = True
                     else:
                         statuts_precedents = (
                             releve.statuses if releve is not None else None
                         )
                         releve = nouveau_releve
+                        lignes_alertes = _lignes_alertes(
+                            releve.statuses,
+                            noms,
+                            configuration["alerts"]["low_bikes"],
+                            configuration["alerts"]["low_docks"],
+                        )
                         erreur_reseau = None
+                        affichage_modifie = True
                     prochaine_actualisation = time.monotonic() + intervalle
 
-                secondes_restantes = max(
-                    0, math.ceil(prochaine_actualisation - time.monotonic())
-                )
-                affichage.update(
-                    _composer_tableau_bord(
-                        configuration["network"]["name"],
-                        intervalle,
-                        secondes_restantes,
-                        releve,
-                        statuts_precedents,
-                        favoris,
-                        noms,
-                        configuration["alerts"]["low_bikes"],
-                        configuration["alerts"]["low_docks"],
-                        erreur_reseau,
-                    ),
-                    refresh=True,
-                )
-                time.sleep(
-                    min(1, max(0.1, prochaine_actualisation - time.monotonic()))
-                )
+                taille_page = max(1, terminal.size.height - 24)
+                decalage_max = max(0, len(lignes_alertes) - taille_page)
+                decalage_alertes = min(decalage_alertes, decalage_max)
+
+                touche = _lire_touche()
+                if touche == "haut":
+                    decalage_alertes = max(0, decalage_alertes - 1)
+                    affichage_modifie = True
+                elif touche == "bas":
+                    decalage_alertes = min(decalage_max, decalage_alertes + 1)
+                    affichage_modifie = True
+                elif touche == "page_haut":
+                    decalage_alertes = max(0, decalage_alertes - taille_page)
+                    affichage_modifie = True
+                elif touche == "page_bas":
+                    decalage_alertes = min(
+                        decalage_max, decalage_alertes + taille_page
+                    )
+                    affichage_modifie = True
+                elif touche == "debut":
+                    decalage_alertes = 0
+                    affichage_modifie = True
+                elif touche == "fin":
+                    decalage_alertes = decalage_max
+                    affichage_modifie = True
+
+                maintenant = time.monotonic()
+                if affichage_modifie or maintenant >= prochain_affichage:
+                    secondes_restantes = max(
+                        0, math.ceil(prochaine_actualisation - maintenant)
+                    )
+                    affichage.update(
+                        _composer_tableau_bord(
+                            configuration["network"]["name"],
+                            intervalle,
+                            secondes_restantes,
+                            releve,
+                            statuts_precedents,
+                            favoris,
+                            noms,
+                            lignes_alertes,
+                            decalage_alertes,
+                            taille_page,
+                            erreur_reseau,
+                        ),
+                        refresh=True,
+                    )
+                    prochain_affichage = maintenant + 1
+                time.sleep(0.05)
     except KeyboardInterrupt:
         terminal.print("[dim]Tableau de bord fermé.[/dim]")
