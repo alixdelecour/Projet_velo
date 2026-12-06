@@ -1,9 +1,45 @@
 """Commande velo status."""
 
+from dataclasses import dataclass
 from datetime import datetime
 
 from projet_velo import gbfs
 from projet_velo.command import avertir_si_ancien, contexte
+from projet_velo.models import StationStatus
+
+
+@dataclass(frozen=True)
+class StatistiquesReseau:
+    total: int
+    en_service: int
+    hors_service: int
+    vides: int
+    pleines: int
+    velos: int
+    places_libres: int
+    taux_remplissage: int
+
+
+def calculer_statistiques(statuts: list[StationStatus]) -> StatistiquesReseau:
+    """Calcule les statistiques globales à partir des états des stations."""
+    total = len(statuts)
+    en_service = sum(
+        statut.is_installed and statut.is_renting and statut.is_returning
+        for statut in statuts
+    )
+    velos = sum(statut.bikes_available for statut in statuts)
+    places_libres = sum(statut.docks_available for statut in statuts)
+    capacite = velos + places_libres
+    return StatistiquesReseau(
+        total=total,
+        en_service=en_service,
+        hors_service=total - en_service,
+        vides=sum(statut.bikes_available == 0 for statut in statuts),
+        pleines=sum(statut.docks_available == 0 for statut in statuts),
+        velos=velos,
+        places_libres=places_libres,
+        taux_remplissage=round(100 * velos / capacite) if capacite else 0,
+    )
 
 
 def run(args) -> None:
@@ -14,22 +50,12 @@ def run(args) -> None:
     donnees = gbfs.telecharger_flux("station_status")
     statuts = gbfs.lire_etats(donnees)
     date = datetime.fromtimestamp(donnees["last_updated"]).astimezone()
-    total = len(statuts)
-    en_service = sum(
-        s.is_installed and s.is_renting and s.is_returning for s in statuts
-    )
-    hors_service = total - en_service
-    vides = sum(s.bikes_available == 0 for s in statuts)
-    pleines = sum(s.docks_available == 0 for s in statuts)
-    velos = sum(s.bikes_available for s in statuts)
-    places = sum(s.docks_available for s in statuts)
-    capacite = velos + places
-    taux = round(100 * velos / capacite) if capacite else 0
+    statistiques = calculer_statistiques(statuts)
 
     print(f"{config['network']['name']} - données du {date.astimezone():%d/%m/%Y à %H:%M}")
-    print(f"Stations   en service {en_service} / {total}   hors service {hors_service}")
-    print(f"           vides {vides}   pleines {pleines}")
-    print(f"Vélos      disponibles {velos}   places libres {places}")
-    print(f"           taux de remplissage {taux} %")
+    print(f"Stations   en service {statistiques.en_service} / {statistiques.total}   hors service {statistiques.hors_service}")
+    print(f"           vides {statistiques.vides}   pleines {statistiques.pleines}")
+    print(f"Vélos      disponibles {statistiques.velos}   places libres {statistiques.places_libres}")
+    print(f"           taux de remplissage {statistiques.taux_remplissage} %")
 
 

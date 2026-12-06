@@ -8,6 +8,7 @@ from projet_velo.command import alerts
 from projet_velo.command import status
 from projet_velo.command import station
 from projet_velo.command import collect
+from projet_velo.command import dashboard
 from projet_velo.command import history
 from projet_velo.command import refresh
 from projet_velo.command import query
@@ -67,6 +68,18 @@ def main() -> None:
     commande_history.add_argument("--from", dest="date_from", help="date de début AAAA-MM-JJ")
     commande_history.add_argument("--to", dest="date_to", help="date de fin AAAA-MM-JJ")
 
+    commande_dashboard = sous_commandes.add_parser(
+        "dashboard", help="tableau de bord temps réel du réseau"
+    )
+    commande_dashboard.add_argument(
+        "--refresh",
+        dest="intervalle",
+        type=int,
+        default=None,
+        metavar="SECONDES",
+        help="intervalle d'actualisation (minimum 60 secondes)",
+    )
+
 
 
     commande_query = sous_commandes.add_parser("query", help="analyse l'historique enregistré")
@@ -111,6 +124,8 @@ def main() -> None:
             refresh.run()
         elif args.command == "query":
             query.run(args)
+        elif args.command == "dashboard":
+            dashboard.run(args)
         else:
             print(f"Commande : {args.command}")
     except VeloError as erreur:
