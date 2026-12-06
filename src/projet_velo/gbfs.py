@@ -1,4 +1,5 @@
 import json
+import logging
 from datetime import datetime
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from projet_velo.errors import NetworkError
 from projet_velo.models import Station, StationStatus
 
 URL = "https://media.ilevia.fr/opendata/gbfs.json"  # URL de l'API GBFS
+logger = logging.getLogger(__name__)
 
 
 def init(force: bool = False):
@@ -31,15 +33,17 @@ def init(force: bool = False):
 
     if data_dir.exists() and not force:
         if configuration_creee:
-            print(f"Configuration créée : {CONFIG_PATH}")
-        print("Les données existent déjà. Utilisez l'option --force pour forcer l'initialisation.")
+            logger.info("Configuration créée : %s", CONFIG_PATH)
+        logger.info(
+            "Les données existent déjà. Utilisez l'option --force pour forcer l'initialisation."
+        )
         return
 
     data_dir.mkdir(parents=True, exist_ok=True)
     try:
         response = requests.get(URL)  # Récupération des données depuis l'API GBFS
     except requests.exceptions.ConnectionError:
-        print("Avertissement : impossible de se connecter à l'API GBFS.")
+        logger.warning("Impossible de se connecter à l'API GBFS.")
         return
     response.raise_for_status()  # Lève une exception si le serveur renvoie un statut HTTP d'erreur (4xx/5xx) ; sinon, l'exécution continue.
 
@@ -69,8 +73,11 @@ def init(force: bool = False):
     with open(net_dir / "vehicle_types.json", "w", encoding="utf-8") as fichier:
         json.dump(donnees_vehicle_types, fichier, indent=4, ensure_ascii=False)
 
-    print(f"Configuration créée : {CONFIG_PATH}")
-    print(f"Dossier de données '{data_dir}' créé avec les fichiers JSON téléchargés depuis l'API GBFS.")
+    logger.info("Configuration créée : %s", CONFIG_PATH)
+    logger.info(
+        "Dossier de données '%s' créé avec les fichiers JSON téléchargés depuis l'API GBFS.",
+        data_dir,
+    )
 
 
 def lire_stations(donnees: dict) -> list[Station]:
@@ -132,14 +139,17 @@ def telecharger_flux(nom_flux: str) -> dict:
 
 
 if __name__ == "__main__":
+    from projet_velo.logging_config import configurer_journalisation
+
+    configurer_journalisation()
     # init()
 
     donnees = telecharger_flux("station_information")
     stations = lire_stations(donnees)
-    print(len(stations))
-    print(stations[0])
+    logger.info("%d stations lues", len(stations))
+    logger.debug("Première station : %s", stations[0])
 
     donnees_status = telecharger_flux("station_status")
     etats = lire_etats(donnees_status)
-    print(len(etats))
-    print(etats[0])
+    logger.info("%d états de station lus", len(etats))
+    logger.debug("Premier état : %s", etats[0])

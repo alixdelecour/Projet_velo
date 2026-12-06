@@ -1,4 +1,4 @@
-import sys
+import logging
 from collections import defaultdict
 from datetime import datetime, time
 
@@ -8,6 +8,8 @@ from projet_velo.command.history import MULTIPLICATEUR_SEUIL, decouper_periodes,
 from projet_velo.errors import DataError, UsageError
 from projet_velo.models import Period, Snapshot
 from projet_velo.command.alerts import is_out_of_service
+
+logger = logging.getLogger(__name__)
 
 METRIQUES = ("avg_bikes", "avg_docks", "empty_rate", "full_rate")
 REGROUPEMENTS = ("station", "hour", "weekday", "day")
@@ -225,30 +227,31 @@ def formater_cle(regroupement: str | None, cle, noms: dict[str, str]) -> str:
 
 def afficher_resultats(lignes: list, metriques: list[str], regroupement: str | None,
                        noms: dict[str, str]) -> None:
-    """Affiche le tableau des résultats."""
+    """Journalise le tableau des résultats."""
     titre = {"station": "Station", "hour": "Heure", "weekday": "Jour", "day": "Date"}.get(regroupement, "")
     largeur = max([len(titre)] + [len(formater_cle(regroupement, c, noms)) for c, _ in lignes]) + 2
     entete = f"{titre:<{largeur}}" + "".join(f"{m:>14}" for m in metriques) + f"{'Relevés':>10}"
-    print(entete)
+    lignes_affichees = [entete]
     for cle, valeurs in lignes:
         ligne = f"{formater_cle(regroupement, cle, noms):<{largeur}}"
         ligne += "".join(f"{formater_valeur(m, valeurs[m]):>14}" for m in metriques)
         ligne += f"{valeurs['releves']:>10}"
-        print(ligne)
+        lignes_affichees.append(ligne)
+    logger.info("%s", "\n".join(lignes_affichees))
 
 
 def afficher_periodes_disponibles(periodes: list[Period]) -> None:
-    """Affiche les périodes disponibles (quand la sélection est vide)."""
+    """Journalise les périodes disponibles (quand la sélection est vide)."""
     if not periodes:
-        print("Aucun historique enregistré. Lancez 'velo collect'.", file=sys.stderr)
+        logger.warning("Aucun historique enregistré. Lancez 'velo collect'.")
         return
-    print("Périodes disponibles :", file=sys.stderr)
-    for p in periodes:
-        print(
-            f"  {p.number}  {p.start:%d/%m/%Y %H:%M} -> {p.end:%d/%m/%Y %H:%M}"
-            f"  ({formater_duree(p.end - p.start)}, {p.n_snapshots} relevés)",
-            file=sys.stderr,
-        )
+    lignes = ["Périodes disponibles :"]
+    lignes.extend(
+        f"  {p.number}  {p.start:%d/%m/%Y %H:%M} -> {p.end:%d/%m/%Y %H:%M}"
+        f"  ({formater_duree(p.end - p.start)}, {p.n_snapshots} relevés)"
+        for p in periodes
+    )
+    logger.warning("%s", "\n".join(lignes))
 
 
 def run(args) -> None:
@@ -270,10 +273,14 @@ def run(args) -> None:
         raise DataError("Aucune donnée sur la sélection demandée.")
 
     numeros = [str(p.number) for p in periodes_concernees(selection, periodes)]
-    print(f"Données : période{'s' if len(numeros) > 1 else ''} {', '.join(numeros)} - {len(selection)} relevés")
+    logger.info(
+        "Données : période%s %s - %d relevés",
+        "s" if len(numeros) > 1 else "",
+        ", ".join(numeros),
+        len(selection),
+    )
     if comporte_interruptions(selection, periodes, args):
-        print("Avertissement : la sélection comporte des interruptions.")
-    print()
+        logger.warning("La sélection comporte des interruptions.")
 
     resultats = calculer(selection, args.metric, args.by, args.station)
     lignes = trier(resultats, args.metric, args.by, args.top)

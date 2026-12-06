@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -5,6 +6,8 @@ from projet_velo import gbfs
 from projet_velo.command import avertir_si_ancien, contexte, noms_stations
 from projet_velo.config import resolve
 from projet_velo.models import StationStatus
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -99,10 +102,11 @@ def _afficher_panneau(reseau: str, date_donnees: datetime, sections: list[list[s
         lignes.extend(["", "  * Aucune alerte actuellement."])
 
     largeur = max(len(ligne) for ligne in lignes)
-    print(f"+{'-' * (largeur + 2)}+")
-    for ligne in lignes:
-        print(f"| {ligne:<{largeur}} |")
-    print(f"+{'-' * (largeur + 2)}+")
+    bordure = f"+{'-' * (largeur + 2)}+"
+    panneau = [bordure]
+    panneau.extend(f"| {ligne:<{largeur}} |" for ligne in lignes)
+    panneau.append(bordure)
+    logger.info("%s", "\n".join(panneau))
 
 
 def run(args) -> None:

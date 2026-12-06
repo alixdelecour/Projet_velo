@@ -1,5 +1,6 @@
 """Tableau de bord temps réel du réseau."""
 
+import logging
 import math
 import os
 import sys
@@ -19,6 +20,8 @@ from projet_velo.command import avertir_si_ancien, contexte, noms_stations
 from projet_velo.config import resolve
 from projet_velo.errors import NetworkError, UsageError
 from projet_velo.models import Snapshot, StationStatus
+
+logger = logging.getLogger(__name__)
 
 INTERVALLE_MINIMUM = 60
 
@@ -373,4 +376,4 @@ def run(options) -> None:
                     prochain_affichage = maintenant + 1
                 time.sleep(0.05)
     except KeyboardInterrupt:
-        terminal.print("[dim]Tableau de bord fermé.[/dim]")
+        logger.info("Tableau de bord fermé.")

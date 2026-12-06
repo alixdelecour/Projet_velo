@@ -1,11 +1,14 @@
 """Commande velo status."""
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 
 from projet_velo import gbfs
 from projet_velo.command import avertir_si_ancien, contexte
 from projet_velo.models import StationStatus
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -52,10 +55,13 @@ def run(args) -> None:
     date = datetime.fromtimestamp(donnees["last_updated"]).astimezone()
     statistiques = calculer_statistiques(statuts)
 
-    print(f"{config['network']['name']} - données du {date.astimezone():%d/%m/%Y à %H:%M}")
-    print(f"Stations   en service {statistiques.en_service} / {statistiques.total}   hors service {statistiques.hors_service}")
-    print(f"           vides {statistiques.vides}   pleines {statistiques.pleines}")
-    print(f"Vélos      disponibles {statistiques.velos}   places libres {statistiques.places_libres}")
-    print(f"           taux de remplissage {statistiques.taux_remplissage} %")
+    lignes = [
+        f"{config['network']['name']} - données du {date.astimezone():%d/%m/%Y à %H:%M}",
+        f"Stations   en service {statistiques.en_service} / {statistiques.total}   hors service {statistiques.hors_service}",
+        f"           vides {statistiques.vides}   pleines {statistiques.pleines}",
+        f"Vélos      disponibles {statistiques.velos}   places libres {statistiques.places_libres}",
+        f"           taux de remplissage {statistiques.taux_remplissage} %",
+    ]
+    logger.info("%s", "\n".join(lignes))
 
 

@@ -1,5 +1,6 @@
 """Commande velo history : afficher les périodes et relevés enregistrés."""
 
+import logging
 from datetime import date, timedelta
 
 from projet_velo import storage
@@ -10,6 +11,7 @@ from projet_velo.models import Period, Snapshot
 # Deux relevés consécutifs appartiennent à la même période si leur écart
 # reste inférieur ou égal à 3 fois l'intervalle de collecte.
 MULTIPLICATEUR_SEUIL = 3
+logger = logging.getLogger(__name__)
 
 
 def decouper_periodes(releves: list[Snapshot], seuil_secondes: float) -> list[Period]:
@@ -68,19 +70,22 @@ def convertir_jour(texte: str | None) -> date | None:
 
 
 def afficher_historique(nom_reseau: str, periodes: list[Period]) -> None:
-    """Affiche le tableau des périodes : numéro, début, fin, durée, nombre de relevés."""
+    """Journalise le tableau des périodes : numéro, début, fin, durée, nombre de relevés."""
     total = sum(p.n_snapshots for p in periodes)
-    print(f"Historique {nom_reseau} : {len(periodes)} période(s), {total} relevé(s)")
-    print()
-    print(f"{'#':<4}{'Début':<20}{'Fin':<20}{'Durée':>8}{'Relevés':>10}")
+    lignes = [
+        f"Historique {nom_reseau} : {len(periodes)} période(s), {total} relevé(s)",
+        "",
+        f"{'#':<4}{'Début':<20}{'Fin':<20}{'Durée':>8}{'Relevés':>10}",
+    ]
     for p in periodes:
-        print(
+        lignes.append(
             f"{p.number:<4}"
             f"{p.start:%d/%m/%Y %H:%M}    "
             f"{p.end:%d/%m/%Y %H:%M}    "
             f"{formater_duree(p.end - p.start):>8}"
             f"{p.n_snapshots:>10}"
         )
+    logger.info("%s", "\n".join(lignes))
 
 
 def run(args) -> None:
@@ -95,13 +100,13 @@ def run(args) -> None:
     # restent les mêmes quelle que soit la sélection (velo query --period les utilise).
     releves = storage.read_history(net_dir)
     if not releves:
-        print("Aucun historique enregistré. Lancez 'velo collect' pour commencer une collecte.")
+        logger.info("Aucun historique enregistré. Lancez 'velo collect' pour commencer une collecte.")
         return
 
     seuil = MULTIPLICATEUR_SEUIL * config["collect"]["interval_seconds"]
     periodes = filtrer_periodes(decouper_periodes(releves, seuil), debut, fin)
     if not periodes:
-        print("Aucune période enregistrée sur ces dates.")
+        logger.info("Aucune période enregistrée sur ces dates.")
         return
 
     afficher_historique(config["network"]["name"], periodes)
