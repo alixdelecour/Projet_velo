@@ -35,3 +35,13 @@ Les seuils sont lus dans `config.yaml`. Ils peuvent être remplacés pour une ex
 ```powershell
 velo alerts --lowbikes 3 --low-docks 4
 ```
+
+Pour suivre le réseau en temps réel (Ctrl+C pour quitter) :
+
+```powershell
+velo dashboard
+velo dashboard --refresh 120
+```
+
+L'intervalle par défaut est défini par `dashboard.refresh_seconds` dans la
+configuration et ne peut pas être inférieur à 60 secondes.
