@@ -32,14 +32,13 @@ def main() -> None:
     sous_commandes_station = commande_station.add_subparsers(
         dest="station_command", required=True
     )
-    sous_commandes_station.add_parser("list", help="affiche toutes les stations")
+    sous_commandes_station.add_parser(
+        "list", aliases=["liste"], help="affiche toutes les stations"
+    )
     commande_search = sous_commandes_station.add_parser(
         "search", help="recherche une station par son nom"
     )
     commande_search.add_argument("texte", help="texte à rechercher")
-    sous_commandes.add_parser("refresh", help="actualise les données des stations")
-    sous_commandes.add_parser("status", help="état du réseau")
-    
     commande_collect = sous_commandes.add_parser(
         "collect", help="enregistre l'état du réseau à intervalle régulier"
     )
@@ -52,6 +51,7 @@ def main() -> None:
     arret.add_argument("--once", action="store_true", help="un seul relevé, puis arrêt")
     commande_alerts = sous_commandes.add_parser("alerts", help="alertes des stations")
     commande_alerts.add_argument(
+        "--low-bikes",
         "--lowbikes",
         dest="low_bikes",
         type=int,
@@ -115,11 +115,6 @@ def main() -> None:
     supprimer_fav.add_argument("station_id")
     actions.add_parser("clear", help="supprime toutes les stations favorites")
 
-    # velo alerts [--low-bikes N] [--low-docks N]
-    commande_alerts = sous_commandes.add_parser("alerts", help="signale les stations problématiques")
-    commande_alerts.add_argument("--low-bikes", type=int, help="seuil de vélos")
-    commande_alerts.add_argument("--low-docks", type=int, help="seuil de places libres")
-
     args = parser.parse_args()
 
     try:
@@ -128,18 +123,16 @@ def main() -> None:
         elif args.command == "status":
             status.run(args)
         elif args.command == "refresh":
-            refresh.run(args)
+            refresh.run()
         elif args.command == "alerts":
             alerts.run(args)
         elif args.command == "station":
-            if args.station_command == "list":
+            if args.station_command in ("list", "liste"):
                 station.commande_station_list()
             elif args.station_command == "search":
                 station.commande_station_search(args.texte)
         elif args.command == "collect":
             collect.run(args)
-        elif args.command == "refresh":
-            refresh.run()
         elif args.command == "query":
             query.run(args)
         elif args.command == "dashboard":
