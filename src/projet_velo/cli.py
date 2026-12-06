@@ -1,6 +1,7 @@
 """Point d'entrée de la commande."""
 
 import argparse
+import logging
 import sys
 
 from projet_velo import gbfs
@@ -14,6 +15,9 @@ from projet_velo.command import refresh
 from projet_velo.command import query
 from projet_velo.command import favorites
 from projet_velo.errors import VeloError
+from projet_velo.logging_config import configurer_journalisation
+
+logger = logging.getLogger(__name__)
 
 
 def main() -> None:
@@ -118,6 +122,7 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
+        configurer_journalisation()
         if args.command == "init":
             gbfs.init(force=args.force)
         elif args.command == "status":
@@ -140,8 +145,7 @@ def main() -> None:
         elif args.command == "favorites":
             favorites.run(args)
         else:
-            print(f"Commande : {args.command}")
+            logger.info("Commande : %s", args.command)
     except VeloError as erreur:
-        # Message clair, sans trace, et code de sortie non nul (exigé par le sujet).
-        print(f"Erreur : {erreur}", file=sys.stderr)
+        logger.error("%s", erreur)
         sys.exit(1)

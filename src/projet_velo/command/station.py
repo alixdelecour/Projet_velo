@@ -1,10 +1,13 @@
 import json
+import logging
 import re
 import unicodedata
 
 from projet_velo.errors import VeloError
 from projet_velo.gbfs import lire_stations
 from projet_velo.models import Station
+
+logger = logging.getLogger(__name__)
 
 FICHIER_STATIONS = "data/vlille/station_information.json"
 
@@ -51,13 +54,13 @@ def rechercher_stations(stations: list[Station], texte: str) -> list[Station]:
 
 
 def afficher_stations(stations: list[Station]) -> None:
-    """Affiche une liste de stations sous forme de tableau (ID, nom)."""
+    """Journalise une liste de stations sous forme de tableau (ID, nom)."""
     if not stations:
-        print("Aucune station trouvée.")
+        logger.info("Aucune station trouvée.")
         return
-    print(f"{'ID':>4}   Station")
-    for station in stations:
-        print(f"{station.station_id:>4}   {station.name}")
+    lignes = [f"{'ID':>4}   Station"]
+    lignes.extend(f"{station.station_id:>4}   {station.name}" for station in stations)
+    logger.info("%s", "\n".join(lignes))
 
 
 def commande_station_list() -> None:
@@ -72,4 +75,7 @@ def commande_station_search(texte: str) -> None:
 
 
 if __name__ == "__main__":
+    from projet_velo.logging_config import configurer_journalisation
+
+    configurer_journalisation()
     commande_station_search("rep")

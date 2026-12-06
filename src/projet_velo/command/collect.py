@@ -9,6 +9,7 @@ from projet_velo import gbfs, storage
 from projet_velo.command import contexte
 from projet_velo.config import resolve
 from projet_velo.errors import NetworkError, UsageError
+from projet_velo.logging_config import configurer_journalisation
 from projet_velo.models import Snapshot
 
 logger = logging.getLogger(__name__)
@@ -82,14 +83,14 @@ def collecter(net_dir: Path, interval: int, fin: datetime | None = None, une_foi
     if not une_fois:
         message = f"Collecte en cours (un relevé toutes les {interval} s"
         message += f", jusqu'au {fin:%d/%m/%Y %H:%M})." if fin else "). Ctrl+C pour arrêter."
-        print(message)
+        logger.info("%s", message)
 
     try:
         while True:
             try:
                 releve = telecharger_releve()
                 if releve.timestamp == derniere_date:
-                    logger.info("Relevé identique au précédent, non enregistré.")
+                    logger.debug("Relevé identique au précédent, non enregistré.")
                 else:
                     storage.append_snapshot(net_dir, releve)
                     derniere_date = releve.timestamp
@@ -97,7 +98,11 @@ def collecter(net_dir: Path, interval: int, fin: datetime | None = None, une_foi
                     if debut is None:
                         debut = releve.timestamp
                     dernier = releve.timestamp
-                    print(f"Relevé {nombre} : {releve.timestamp:%d/%m/%Y %H:%M:%S}")
+                    logger.info(
+                        "Relevé %d enregistré : %s",
+                        nombre,
+                        releve.timestamp.strftime("%d/%m/%Y %H:%M:%S"),
+                    )
             except NetworkError as erreur:
                 logger.warning("Erreur réseau, nouvel essai au prochain relevé : %s", erreur)
 
@@ -111,17 +116,17 @@ def collecter(net_dir: Path, interval: int, fin: datetime | None = None, une_foi
             else:
                 time.sleep(interval)
     except KeyboardInterrupt:
-        print("\nCollecte interrompue.")
+        logger.info("Collecte interrompue par l'utilisateur.")
 
     afficher_bilan(nombre, debut, dernier)
 
 
 def afficher_bilan(nombre: int, debut: datetime | None, fin: datetime | None) -> None:
-    """Affiche le bilan de la collecte : nombre de relevés, début, fin."""
-    print(f"Bilan : {nombre} relevé(s) enregistré(s)")
+    """Journalise le bilan de la collecte : nombre de relevés, début, fin."""
+    logger.info("Bilan : %d relevé(s) enregistré(s)", nombre)
     if debut is not None:
-        print(f"Début : {debut:%d/%m/%Y %H:%M:%S}")
-        print(f"Fin   : {fin:%d/%m/%Y %H:%M:%S}")
+        logger.info("Début : %s", debut.strftime("%d/%m/%Y %H:%M:%S"))
+        logger.info("Fin   : %s", fin.strftime("%d/%m/%Y %H:%M:%S"))
 
 
 def run(args) -> None:
@@ -138,6 +143,6 @@ def run(args) -> None:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+    configurer_journalisation()
     # Test sans cli.py : simule "velo collect --once"
     run(argparse.Namespace(interval=None, duration=None, until=None, once=True))

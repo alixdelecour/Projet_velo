@@ -1,7 +1,10 @@
+import logging
 from datetime import datetime, timezone
 
 from projet_velo import gbfs, storage
 from projet_velo.command import contexte
+
+logger = logging.getLogger(__name__)
 
 
 def run() -> None:
@@ -12,7 +15,7 @@ def run() -> None:
         for nom_flux in storage.RARE_FEEDS
     }
     storage.save_rare_feeds(net_dir, feeds)
-    print(f"Données GBFS actualisées dans {net_dir}.")
+    logger.info("Données GBFS actualisées dans %s.", net_dir)
 
 
 def read_last_updated(data: dict) -> datetime:

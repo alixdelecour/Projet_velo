@@ -1,10 +1,12 @@
 """Une commande = un fichier avec une fonction run(args)."""
 
-import sys
+import logging
 from pathlib import Path
 
 from projet_velo import storage
 from projet_velo.config import load_config
+
+logger = logging.getLogger(__name__)
 
 
 def contexte() -> tuple[dict, Path]:
@@ -17,7 +19,7 @@ def avertir_si_ancien(net_dir: Path, config: dict) -> None:
     """Avertit si les fichiers rares sont absents ou trop anciens."""
     age = storage.rare_feeds_age_days(net_dir)
     if age is None or age > config["refresh"]["max_age_days"]:
-        print("Avertissement : données de stations anciennes, lancez 'velo refresh'.", file=sys.stderr)
+        logger.warning("Données de stations anciennes, lancez 'velo refresh'.")
 
 
 def noms_stations(net_dir: Path) -> dict[str, str]:

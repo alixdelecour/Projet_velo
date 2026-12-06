@@ -45,3 +45,9 @@ velo dashboard --refresh 120
 
 L'intervalle par défaut est défini par `dashboard.refresh_seconds` dans la
 configuration et ne peut pas être inférieur à 60 secondes.
+
+Les sorties de l'application (résultats, suivi, avertissements et erreurs) sont
+journalisées dans la console et dans `velo.log`, à la racine du projet.
+Le niveau se règle avec `logging.level` dans la configuration (`DEBUG`, `INFO`,
+`WARNING`, `ERROR` ou `CRITICAL`). L'affichage interactif du tableau de bord
+reste rendu par Rich.

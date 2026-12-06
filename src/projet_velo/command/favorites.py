@@ -1,10 +1,13 @@
 """Commande velo favorites."""
 
+import logging
+
 from projet_velo import gbfs, storage
 from projet_velo.command import contexte, noms_stations
 from projet_velo.errors import UsageError
 
 MAX_FAVORIS = 10
+logger = logging.getLogger(__name__)
 
 
 def etat_station(s, low_bikes: int, low_docks: int) -> str:
@@ -33,25 +36,25 @@ def run(args) -> None:
             raise UsageError("Liste pleine (10 maximum) : retirez d'abord un favori.")
         favoris.append(args.station_id)
         storage.save_favorites(net_dir, favoris)
-        print(f"Ajouté : {noms[args.station_id]}")
+        logger.info("Ajouté : %s", noms[args.station_id])
 
     elif args.action in ("remove", "supprimer"):
         if args.station_id not in favoris:
             raise UsageError("Cette station n'est pas dans les favoris.")
         favoris.remove(args.station_id)
         storage.save_favorites(net_dir, favoris)
-        print(f"Retiré : {noms.get(args.station_id, args.station_id)}")
+        logger.info("Retiré : %s", noms.get(args.station_id, args.station_id))
 
     elif args.action == "clear":
         if not favoris:
-            print("La liste des favoris est déjà vide.")
+            logger.info("La liste des favoris est déjà vide.")
             return
         storage.save_favorites(net_dir, [])
-        print("Tous les favoris ont été supprimés.")
+        logger.info("Tous les favoris ont été supprimés.")
 
     else:  # velo favorites tout seul : afficher l'état des favoris
         if not favoris:
-            print("Aucun favori. Ajoutez-en avec : velo favorites add <id>")
+            logger.info("Aucun favori. Ajoutez-en avec : velo favorites add <id>")
             return
         donnees_status = gbfs.telecharger_flux("station_status")
         statuts = gbfs.lire_etats(donnees_status)
@@ -59,14 +62,20 @@ def run(args) -> None:
         low_bikes = config["alerts"]["low_bikes"]
         low_docks = config["alerts"]["low_docks"]
 
-        print(f"{'ID':<6}{'Station':<40}{'Vélos':>6}{'Places':>8}")
+        lignes = [f"{'ID':<6}{'Station':<40}{'Vélos':>6}{'Places':>8}"]
         for station_id in favoris:
             s = par_id.get(station_id)
             if s is None:
-                print(f"{station_id:<6}{noms.get(station_id, '?'):<40}  (pas de données)")
+                lignes.append(
+                    f"{station_id:<6}{noms.get(station_id, '?'):<40}  (pas de données)"
+                )
                 continue
             texte = etat_station(s, low_bikes, low_docks)
-            print(f"{station_id:<6}{noms[station_id]:<40}{s.bikes_available:>6}{s.docks_available:>8}  {texte}")
+            lignes.append(
+                f"{station_id:<6}{noms[station_id]:<40}{s.bikes_available:>6}"
+                f"{s.docks_available:>8}  {texte}"
+            )
+        logger.info("%s", "\n".join(lignes))
 
 
 
