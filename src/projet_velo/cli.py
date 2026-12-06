@@ -10,6 +10,7 @@ from projet_velo.command import station
 from projet_velo.command import collect
 from projet_velo.command import history
 from projet_velo.command import refresh
+from projet_velo.command import query
 from projet_velo.errors import VeloError
 
 
@@ -66,6 +67,26 @@ def main() -> None:
     commande_history.add_argument("--from", dest="date_from", help="date de début AAAA-MM-JJ")
     commande_history.add_argument("--to", dest="date_to", help="date de fin AAAA-MM-JJ")
 
+
+
+    commande_query = sous_commandes.add_parser("query", help="analyse l'historique enregistré")
+    commande_query.add_argument(
+        "--metric", nargs="+", required=True,
+        choices=["avg_bikes", "avg_docks", "empty_rate", "full_rate"],
+        help="une ou plusieurs métriques",
+    )
+    commande_query.add_argument("--date", help="un jour AAAA-MM-JJ")
+    commande_query.add_argument("--from", dest="date_from", help='début : AAAA-MM-JJ ou "AAAA-MM-JJ HH:MM"')
+    commande_query.add_argument("--to", dest="date_to", help='fin : AAAA-MM-JJ ou "AAAA-MM-JJ HH:MM"')
+    commande_query.add_argument("--period", nargs="+", type=int, help="numéros de périodes (voir velo history)")
+    commande_query.add_argument("--days", nargs="+", help="weekdays, weekend, ou des jours (lundi mardi…)")
+    commande_query.add_argument("--hours", help="plage horaire, par exemple 7-9")
+    commande_query.add_argument("--station", help="identifiant d'une station")
+    commande_query.add_argument("--by", choices=["station", "hour", "weekday", "day"], help="regroupement")
+    commande_query.add_argument("--top", type=int, help="n'affiche que les N premiers résultats")
+
+
+
     args = parser.parse_args()
 
 
@@ -88,6 +109,8 @@ def main() -> None:
             collect.run(args)
         elif args.command == "refresh":
             refresh.run()
+        elif args.command == "query":
+            query.run(args)
         else:
             print(f"Commande : {args.command}")
     except VeloError as erreur:
