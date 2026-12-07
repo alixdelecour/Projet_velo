@@ -9,7 +9,7 @@ from projet_velo.config import CONFIG_PATH, load_config, write_default_config
 from projet_velo.errors import NetworkError
 from projet_velo.models import Station, StationStatus
 
-URL = "https://media.ilevia.fr/opendata/gbfs.json"  # URL de l'API GBFS
+
 logger = logging.getLogger(__name__)
 
 
@@ -41,7 +41,7 @@ def init(force: bool = False):
 
     data_dir.mkdir(parents=True, exist_ok=True)
     try:
-        response = requests.get(URL)  # Récupération des données depuis l'API GBFS
+        response = requests.get(config["network"]["gbfs_url"], timeout=10)
     except requests.exceptions.ConnectionError:
         logger.warning("Impossible de se connecter à l'API GBFS.")
         return
@@ -120,7 +120,7 @@ def telecharger_flux(nom_flux: str) -> dict:
         Le JSON du flux sous forme de dictionnaire.
     """
     try:
-        reponse = requests.get(URL, timeout=10)
+        reponse = requests.get(load_config()["network"]["gbfs_url"], timeout=10)
         reponse.raise_for_status()
         sommaire = reponse.json()
 
