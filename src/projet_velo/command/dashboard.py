@@ -154,11 +154,27 @@ def _tableau_alertes(
     if not lignes:
         return Text("Aucune alerte actuellement.", style="green")
 
+    largeurs = (
+        max(len("Alerte"), *(len(ligne[0]) for ligne in lignes)),
+        max(len("ID"), *(len(ligne[1]) for ligne in lignes)),
+        max(len("Station"), *(len(ligne[2]) for ligne in lignes)),
+        max(len("Détail"), *(len(ligne[3]) for ligne in lignes)),
+    )
     tableau = Table(expand=True)
-    tableau.add_column("Alerte", style="bold", no_wrap=True)
-    tableau.add_column("ID", style="dim", no_wrap=True)
-    tableau.add_column("Station", ratio=2, no_wrap=True, overflow="ellipsis")
-    tableau.add_column("Détail", no_wrap=True, overflow="ellipsis")
+    tableau.add_column("Alerte", style="bold", no_wrap=True, width=largeurs[0])
+    tableau.add_column("ID", style="dim", no_wrap=True, width=largeurs[1])
+    tableau.add_column(
+        "Station",
+        no_wrap=True,
+        overflow="ellipsis",
+        width=largeurs[2],
+    )
+    tableau.add_column(
+        "Détail",
+        no_wrap=True,
+        overflow="ellipsis",
+        width=largeurs[3],
+    )
     fin = min(decalage + taille_page, len(lignes))
     tableau.title = f"Alertes {decalage + 1}–{fin} / {len(lignes)}"
     debut = decalage
