@@ -1,0 +1,28 @@
+{
+  "last_updated": 1796891400,
+  "data": {
+    "stations": [
+      {
+        "station_id": "001",
+        "name": "République - Beaux Arts",
+        "capacity": 20,
+        "lat": 50.632,
+        "lon": 3.061
+      },
+      {
+        "station_id": "002",
+        "name": "Gare Lille Flandres",
+        "capacity": 15,
+        "lat": 50.637,
+        "lon": 3.070
+      },
+      {
+        "station_id": "003",
+        "name": "Place du Théâtre",
+        "capacity": 12,
+        "lat": 50.638,
+        "lon": 3.063
+      }
+    ]
+  }
+}
