@@ -4,10 +4,14 @@ from datetime import datetime, time
 
 from projet_velo import storage
 from projet_velo.command import contexte, noms_stations
-from projet_velo.command.history import MULTIPLICATEUR_SEUIL, decouper_periodes, formater_duree
+from projet_velo.command.alerts import is_out_of_service
+from projet_velo.command.history import (
+    MULTIPLICATEUR_SEUIL,
+    decouper_periodes,
+    formater_duree,
+)
 from projet_velo.errors import DataError, UsageError
 from projet_velo.models import Period, Snapshot
-from projet_velo.command.alerts import is_out_of_service
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +50,7 @@ def convertir_jours(textes: list[str]) -> set[int]:
             if not morceau:
                 continue
             if morceau == "weekdays":
-                jours.update(range(0, 5))
+                jours.update(range(5))
             elif morceau == "weekend":
                 jours.update((5, 6))
             elif morceau in JOURS:

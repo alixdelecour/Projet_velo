@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from projet_velo import gbfs, storage
 from projet_velo.command import contexte
@@ -22,5 +22,5 @@ def read_last_updated(data: dict) -> datetime:
     """Extrait la date de mise à jour d'un fichier GBFS."""
     value = data["last_updated"]
     if isinstance(value, (int, float)):
-        return datetime.fromtimestamp(value, tz=timezone.utc).astimezone()
+        return datetime.fromtimestamp(value, tz=UTC).astimezone()
     return datetime.fromisoformat(value)

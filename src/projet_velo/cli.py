@@ -5,15 +5,17 @@ import logging
 import sys
 
 from projet_velo import gbfs
-from projet_velo.command import alerts
-from projet_velo.command import status
-from projet_velo.command import station
-from projet_velo.command import collect
-from projet_velo.command import dashboard
-from projet_velo.command import history
-from projet_velo.command import refresh
-from projet_velo.command import query
-from projet_velo.command import favorites
+from projet_velo.command import (
+    alerts,
+    collect,
+    dashboard,
+    favorites,
+    history,
+    query,
+    refresh,
+    station,
+    status,
+)
 from projet_velo.errors import VeloError
 from projet_velo.logging_config import configurer_journalisation
 
@@ -140,6 +142,8 @@ def main() -> None:
             collect.run(args)
         elif args.command == "query":
             query.run(args)
+        elif args.command == "history":
+            history.run(args)
         elif args.command == "dashboard":
             dashboard.run(args)
         elif args.command == "favorites":
