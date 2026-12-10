@@ -29,6 +29,9 @@ Pour afficher les stations hors service, vides ou presque vides, et pleines ou p
 ```powershell
 velo alerts
 ```
+Une station est défini comme hors-service si la station n'est pas installé ou que la location et le retour et impossible
+Une station est défini comme vide ou presque vide si la station n'est pas hors service et que le nombre de vélos disponible est inférieur ou égale au nombre de vélo bas (défini à 2 dans le config.yaml)
+Une station est défini comme pleine ou presque pleine si elle n'est pas hors service et que le nombre de vélos disponibles est supérieur aux nombres de vélos bas (défini à 2 dans config.yaml)
 
 Les seuils sont lus dans `config.yaml`. Ils peuvent être remplacés pour une exécution :
 
