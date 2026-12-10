@@ -7,7 +7,7 @@ Installez la commande dans l'environnement virtuel du projet, puis activez-le :
 
 ```powershell
 uv sync
-.\.venv\Scripts\Activate.ps1
+call .venv\Scripts\activate.bat
 ```
 
 Initialisez le projet avec :
