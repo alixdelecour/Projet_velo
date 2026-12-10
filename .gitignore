@@ -37,4 +37,4 @@ desktop.ini
 .ruff_cache/
 
 # Fichiers de data
-data/
+/data/
