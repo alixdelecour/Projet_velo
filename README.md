@@ -24,7 +24,7 @@ Pour forcer la réinitialisation et le téléchargement des données :
 velo init --force
 ```
 
-Pour récupérer les fichiers 
+Pour récupérer les fichiers de données des stations
 
 ```powershell
 velo refresh
@@ -90,7 +90,7 @@ Il n'y a pas de seuil défini que la durée entre deux périodes ne doit pas dé
 Pour analyser l’historique enregistré
 
 ```powershell
-velo collect
+velo query
 ``` 
 
 Les sorties de l'application (résultats, suivi, avertissements et erreurs) sont
