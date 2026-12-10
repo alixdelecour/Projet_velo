@@ -24,6 +24,31 @@ Pour forcer la réinitialisation et le téléchargement des données :
 velo init --force
 ```
 
+Pour récupérer les fichiers 
+
+```powershell
+velo refresh
+```
+
+Pour mettre à jour les données concernant les stations
+
+```powershell
+velo status
+```
+
+Pour chercher une station particulière à partir de son nom : 
+
+```powershell
+velo station
+```
+Pour la recherche de nom de station, on échappe les caractères spéciaux comme ., *, [ ou ?, afin qu’ils soient recherchés littéralement, on rend la recherche insensible à la casse avec re.IGNORECASE, supprime les accents du texte recherché et des noms de stations et on recherche une correspondance partielle dans le nom de station.
+
+Pour afficher, ajouter et retirer des stations favorites
+
+```powershell
+velo favorites
+```
+
 Pour afficher les stations hors service, vides ou presque vides, et pleines ou presque pleines :
 
 ```powershell
@@ -48,6 +73,25 @@ velo dashboard --refresh 120
 
 L'intervalle par défaut est défini par `dashboard.refresh_seconds` dans la
 configuration et ne peut pas être inférieur à 60 secondes.
+
+Pour enregistrer l’état de toutes les stations à intervalle régulier : 
+
+```powershell
+velo collect
+``` 
+
+Pour afficher ce qui a était collecté par le réseau : 
+
+```powershell
+velo history
+``` 
+Il n'y a pas de seuil défini que la durée entre deux périodes ne doit pas dépasser.
+
+Pour analyser l’historique enregistré
+
+```powershell
+velo collect
+``` 
 
 Les sorties de l'application (résultats, suivi, avertissements et erreurs) sont
 journalisées dans la console et dans `velo.log`, à la racine du projet.
