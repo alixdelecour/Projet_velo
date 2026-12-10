@@ -1,9 +1,9 @@
 # Projet_velo
 Projet vélo en langage interprété de : 
-Meeke Ali-Abayazid
-Oscar Clermont--Laroye
-Alix Delecour 
-Ruben Fayomi
+Meeke Ali-Abayazid, 
+Oscar Clermont--Laroye, 
+Alix Delecour, 
+Ruben Fayomi, 
 
 ## Utilisation
 
