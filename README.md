@@ -29,6 +29,7 @@ Pour récupérer les fichiers de données des stations
 ```powershell
 velo refresh
 ```
+A lancer manuellement pour récupérer les fichiers de données (system_information, station_information, vehicle_types), la date de mise à jour et le nombre de stations 
 
 Pour mettre à jour les données concernant les stations
 
