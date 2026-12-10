@@ -38,6 +38,23 @@ def test_tableau_alertes_paginates_and_handles_empty():
     assert "Aucune alerte actuellement." in dashboard._tableau_alertes([], 0, 10).plain
 
 
+def test_tableau_alertes_keeps_column_widths_across_pages():
+    lignes_alertes = [
+        ("Hors service", "001", "République", "non installée, location arrêtée"),
+        ("Peu de vélos", "002", "Gare", "0 vélo(s)"),
+    ]
+
+    tableau_premiere_page = dashboard._tableau_alertes(lignes_alertes, 0, 1)
+    tableau_page_suivante = dashboard._tableau_alertes(lignes_alertes, 1, 1)
+
+    assert [
+        colonne.width for colonne in tableau_premiere_page.columns
+    ] == [colonne.width for colonne in tableau_page_suivante.columns]
+    assert tableau_premiere_page.columns[-1].width == len(
+        "non installée, location arrêtée"
+    )
+
+
 def test_composer_tableau_bord_displays_pending_state():
     affichage = dashboard._composer_tableau_bord(
         "V'Lille", 60, 30, None, None, [], {}, [], 0, 10, None
