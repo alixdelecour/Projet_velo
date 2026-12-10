@@ -15,8 +15,13 @@ from rich.table import Table
 from rich.text import Text
 
 from projet_velo import gbfs, storage
-from projet_velo.command import alerts, status
-from projet_velo.command import avertir_si_ancien, contexte, noms_stations
+from projet_velo.command import (
+    alerts,
+    avertir_si_ancien,
+    contexte,
+    noms_stations,
+    status,
+)
 from projet_velo.config import resolve
 from projet_velo.errors import NetworkError, UsageError
 from projet_velo.models import Snapshot, StationStatus

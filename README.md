@@ -51,3 +51,16 @@ journalisées dans la console et dans `velo.log`, à la racine du projet.
 Le niveau se règle avec `logging.level` dans la configuration (`DEBUG`, `INFO`,
 `WARNING`, `ERROR` ou `CRITICAL`). L'affichage interactif du tableau de bord
 reste rendu par Rich.
+
+## Vérifications du projet
+
+Installez les dépendances de développement, puis lancez les tests et Ruff :
+
+```powershell
+uv sync --group dev
+uv run pytest
+uv run ruff check
+```
+
+Les tests unitaires sont dans `tests/`. Ils utilisent de petits jeux de données
+locaux et simulent les appels réseau.

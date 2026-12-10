@@ -9,7 +9,6 @@ from projet_velo.config import CONFIG_PATH, load_config, write_default_config
 from projet_velo.errors import NetworkError
 from projet_velo.models import Station, StationStatus
 
-
 logger = logging.getLogger(__name__)
 
 

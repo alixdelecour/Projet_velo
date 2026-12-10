@@ -31,7 +31,7 @@ def configurer_journalisation() -> logging.Logger:
 
     gestionnaire_console = logging.StreamHandler(sys.stderr)
     gestionnaire_console.setFormatter(logging.Formatter("%(levelname)s: %(message)s"))
-    setattr(gestionnaire_console, "_projet_velo", True)
+    gestionnaire_console._projet_velo = True
     logger.addHandler(gestionnaire_console)
 
     try:
@@ -45,7 +45,7 @@ def configurer_journalisation() -> logging.Logger:
             datefmt="%Y-%m-%d %H:%M:%S",
         )
     )
-    setattr(gestionnaire_fichier, "_projet_velo", True)
+    gestionnaire_fichier._projet_velo = True
     logger.addHandler(gestionnaire_fichier)
 
     configuration = load_config() if CONFIG_PATH.exists() else DEFAULTS
