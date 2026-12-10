@@ -4,21 +4,21 @@ from projet_velo import gbfs
 
 
 def test_init_uses_mocked_responses_and_writes_data(monkeypatch, tmp_path):
-    configuration = {
+    configuration_locale = {
         "data": {"folder": str(tmp_path / "data")},
         "network": {"gbfs_url": "https://example.test/gbfs.json"},
     }
     monkeypatch.setattr(gbfs, "write_default_config", lambda force: True)
-    monkeypatch.setattr(gbfs, "load_config", lambda: configuration)
-    monkeypatch.setattr(gbfs, "telecharger_flux", lambda name: {"feed": name})
-    response = Mock()
-    response.json.return_value = {"manifest": "fixture"}
-    monkeypatch.setattr(gbfs.requests, "get", lambda *args, **kwargs: response)
+    monkeypatch.setattr(gbfs, "load_config", lambda: configuration_locale)
+    monkeypatch.setattr(gbfs, "telecharger_flux", lambda nom: {"feed": nom})
+    reponse = Mock()
+    reponse.json.return_value = {"manifest": "fixture"}
+    monkeypatch.setattr(gbfs.requests, "get", lambda *arguments, **options: reponse)
 
     gbfs.init(force=True)
 
-    data_dir = tmp_path / "data"
-    assert (data_dir / "gbfs.json").exists()
-    assert (data_dir / "vlille" / "station_information.json").exists()
-    assert (data_dir / "vlille" / "system_information.json").exists()
-    assert (data_dir / "vlille" / "vehicle_types.json").exists()
+    dossier_donnees = tmp_path / "data"
+    assert (dossier_donnees / "gbfs.json").exists()
+    assert (dossier_donnees / "vlille" / "station_information.json").exists()
+    assert (dossier_donnees / "vlille" / "system_information.json").exists()
+    assert (dossier_donnees / "vlille" / "vehicle_types.json").exists()

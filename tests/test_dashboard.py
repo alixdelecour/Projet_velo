@@ -15,51 +15,51 @@ def test_afficher_variation_shows_initial_unchanged_and_changed_values():
     assert dashboard._afficher_variation(2, 4).plain == "2 (-2)"
 
 
-def test_tableau_favoris_handles_missing_station_and_previous_status(statuses):
-    table = dashboard._tableau_favoris(
-        ["001", "missing"], {"001": "République"}, statuses[:1], statuses[:1]
+def test_tableau_favoris_handles_missing_station_and_previous_status(etats_stations):
+    tableau = dashboard._tableau_favoris(
+        ["001", "missing"], {"001": "République"}, etats_stations[:1], etats_stations[:1]
     )
-    console = Console(record=True, width=100)
-    console.print(table)
-    rendered = console.export_text()
+    terminal = Console(record=True, width=100)
+    terminal.print(tableau)
+    affichage = terminal.export_text()
 
-    assert "République" in rendered
-    assert "0 (=)" in rendered
-    assert "indisponible" in rendered
+    assert "République" in affichage
+    assert "0 (=)" in affichage
+    assert "indisponible" in affichage
 
 
 def test_tableau_alertes_paginates_and_handles_empty():
-    table = dashboard._tableau_alertes(
+    tableau = dashboard._tableau_alertes(
         [("Peu de vélos", "001", "République", "0 vélo(s)")], 0, 1
     )
-    console = Console(record=True, width=100)
-    console.print(table)
-    assert "Alertes 1–1 / 1" in console.export_text()
+    terminal = Console(record=True, width=100)
+    terminal.print(tableau)
+    assert "Alertes 1–1 / 1" in terminal.export_text()
     assert "Aucune alerte actuellement." in dashboard._tableau_alertes([], 0, 10).plain
 
 
 def test_composer_tableau_bord_displays_pending_state():
-    view = dashboard._composer_tableau_bord(
+    affichage = dashboard._composer_tableau_bord(
         "V'Lille", 60, 30, None, None, [], {}, [], 0, 10, None
     )
-    console = Console(record=True, width=100)
-    console.print(view)
+    terminal = Console(record=True, width=100)
+    terminal.print(affichage)
 
-    assert "En attente des données" in console.export_text()
+    assert "En attente des données" in terminal.export_text()
 
 
-def test_dashboard_run_rejects_too_fast_refresh(monkeypatch, config, tmp_path):
-    monkeypatch.setattr(dashboard, "contexte", lambda: (config, tmp_path))
+def test_dashboard_run_rejects_too_fast_refresh(monkeypatch, configuration, tmp_path):
+    monkeypatch.setattr(dashboard, "contexte", lambda: (configuration, tmp_path))
 
     with pytest.raises(UsageError, match="au moins 60"):
         dashboard.run(type("Options", (), {"intervalle": 30})())
 
 
-def test_telecharger_releve_uses_gbfs_conversion(monkeypatch, station_status):
-    monkeypatch.setattr(dashboard.gbfs, "telecharger_flux", lambda _: station_status)
+def test_telecharger_releve_uses_gbfs_conversion(monkeypatch, donnees_etats):
+    monkeypatch.setattr(dashboard.gbfs, "telecharger_flux", lambda _: donnees_etats)
 
-    snapshot = dashboard._telecharger_releve()
+    releve = dashboard._telecharger_releve()
 
-    assert isinstance(snapshot, Snapshot)
-    assert len(snapshot.statuses) == 3
-    assert snapshot.timestamp.year == datetime.fromtimestamp(1796891400).year
+    assert isinstance(releve, Snapshot)
+    assert len(releve.statuses) == 3
+    assert releve.timestamp.year == datetime.fromtimestamp(1796891400).year

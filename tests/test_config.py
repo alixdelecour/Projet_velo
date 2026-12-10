@@ -1,31 +1,33 @@
 import pytest
 
-from projet_velo import config
+from projet_velo import config as module_configuration
 from projet_velo.errors import ConfigError
 
 
 def test_load_config_merges_defaults_and_custom_values(monkeypatch, tmp_path):
-    path = tmp_path / "config.yaml"
-    path.write_text("network:\n  name: Test Network\n", encoding="utf-8")
-    monkeypatch.setattr(config, "CONFIG_PATH", path)
+    chemin = tmp_path / "config.yaml"
+    chemin.write_text("network:\n  name: Test Network\n", encoding="utf-8")
+    monkeypatch.setattr(module_configuration, "CONFIG_PATH", chemin)
 
-    loaded = config.load_config()
+    configuration_chargee = module_configuration.load_config()
 
-    assert loaded["network"]["name"] == "Test Network"
-    assert loaded["alerts"]["low_bikes"] == config.DEFAULTS["alerts"]["low_bikes"]
+    assert configuration_chargee["network"]["name"] == "Test Network"
+    assert configuration_chargee["alerts"]["low_bikes"] == (
+        module_configuration.DEFAULTS["alerts"]["low_bikes"]
+    )
 
 
 def test_load_config_rejects_missing_and_invalid_values(monkeypatch, tmp_path):
-    path = tmp_path / "missing.yaml"
-    monkeypatch.setattr(config, "CONFIG_PATH", path)
+    chemin = tmp_path / "missing.yaml"
+    monkeypatch.setattr(module_configuration, "CONFIG_PATH", chemin)
     with pytest.raises(ConfigError, match="introuvable"):
-        config.load_config()
+        module_configuration.load_config()
 
-    path.write_text("collect:\n  interval_seconds: 10\n", encoding="utf-8")
+    chemin.write_text("collect:\n  interval_seconds: 10\n", encoding="utf-8")
     with pytest.raises(ConfigError, match="collect.interval_seconds"):
-        config.load_config()
+        module_configuration.load_config()
 
 
 def test_resolve_prefers_cli_value():
-    assert config.resolve(None, 120) == 120
-    assert config.resolve(60, 120) == 60
+    assert module_configuration.resolve(None, 120) == 120
+    assert module_configuration.resolve(60, 120) == 60

@@ -8,24 +8,24 @@ from projet_velo.errors import UsageError
 from projet_velo.models import Snapshot
 
 
-def snapshots(*minutes):
-    origin = datetime(2026, 12, 10, 9)
-    return [Snapshot(origin + timedelta(minutes=value), []) for value in minutes]
+def creer_releves(*minutes):
+    origine = datetime(2026, 12, 10, 9)
+    return [Snapshot(origine + timedelta(minutes=minute), []) for minute in minutes]
 
 
 def test_decouper_periodes_splits_only_when_gap_exceeds_threshold():
-    periods = history.decouper_periodes(snapshots(0, 2, 10), 120)
+    periodes = history.decouper_periodes(creer_releves(0, 2, 10), 120)
 
-    assert [(item.number, item.n_snapshots) for item in periods] == [(1, 2), (2, 1)]
-    assert periods[0].start.minute == 0
-    assert periods[0].end.minute == 2
+    assert [(periode.number, periode.n_snapshots) for periode in periodes] == [(1, 2), (2, 1)]
+    assert periodes[0].start.minute == 0
+    assert periodes[0].end.minute == 2
 
 
 def test_filtrer_periodes_includes_overlapping_days():
-    periods = history.decouper_periodes(snapshots(0, 2, 10), 120)
+    periodes = history.decouper_periodes(creer_releves(0, 2, 10), 120)
 
-    assert history.filtrer_periodes(periods, date(2026, 12, 10), date(2026, 12, 10)) == periods
-    assert history.filtrer_periodes(periods, date(2026, 12, 11), None) == []
+    assert history.filtrer_periodes(periodes, date(2026, 12, 10), date(2026, 12, 10)) == periodes
+    assert history.filtrer_periodes(periodes, date(2026, 12, 11), None) == []
 
 
 def test_convertir_jour_and_formater_duree():
@@ -36,18 +36,18 @@ def test_convertir_jour_and_formater_duree():
         history.convertir_jour("not-a-date")
 
 
-def test_run_rejects_reversed_dates(monkeypatch, config, tmp_path):
-    monkeypatch.setattr(history, "contexte", lambda: (config, tmp_path))
+def test_run_rejects_reversed_dates(monkeypatch, configuration, tmp_path):
+    monkeypatch.setattr(history, "contexte", lambda: (configuration, tmp_path))
 
     with pytest.raises(UsageError, match="après"):
         history.run(SimpleNamespace(date_from="2026-12-11", date_to="2026-12-10"))
 
 
 def test_run_reads_all_history_then_logs_filtered_periods(
-    monkeypatch, config, tmp_path, caplog
+    monkeypatch, configuration, tmp_path, caplog
 ):
-    monkeypatch.setattr(history, "contexte", lambda: (config, tmp_path))
-    monkeypatch.setattr(history.storage, "read_history", lambda _: snapshots(0, 2))
+    monkeypatch.setattr(history, "contexte", lambda: (configuration, tmp_path))
+    monkeypatch.setattr(history.storage, "read_history", lambda _: creer_releves(0, 2))
     with caplog.at_level("INFO"):
         history.run(SimpleNamespace(date_from=None, date_to=None))
 

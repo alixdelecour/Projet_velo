@@ -8,20 +8,20 @@ from projet_velo.errors import UsageError
 from projet_velo.models import Period, Snapshot, StationStatus
 
 
-def make_status(station_id, bikes, docks, service=True):
-    return StationStatus(station_id, docks, bikes, service, True, True, None)
+def creer_etat(identifiant_station, velos, places, en_service=True):
+    return StationStatus(identifiant_station, places, velos, en_service, True, True, None)
 
 
-def make_snapshots():
-    monday = datetime(2026, 12, 7, 8)
+def creer_releves():
+    lundi = datetime(2026, 12, 7, 8)
     return [
-        Snapshot(monday, [make_status("001", 0, 5), make_status("002", 4, 0, False)]),
-        Snapshot(monday + timedelta(hours=1), [make_status("001", 2, 3)]),
+        Snapshot(lundi, [creer_etat("001", 0, 5), creer_etat("002", 4, 0, False)]),
+        Snapshot(lundi + timedelta(hours=1), [creer_etat("001", 2, 3)]),
     ]
 
 
-def query_args(**overrides):
-    values = {
+def creer_arguments_requete(**remplacements):
+    valeurs = {
         "date": None,
         "date_from": None,
         "date_to": None,
@@ -33,8 +33,8 @@ def query_args(**overrides):
         "by": None,
         "top": None,
     }
-    values.update(overrides)
-    return SimpleNamespace(**values)
+    valeurs.update(remplacements)
+    return SimpleNamespace(**valeurs)
 
 
 def test_convert_dates_days_and_hours():
@@ -49,23 +49,25 @@ def test_convert_dates_days_and_hours():
 
 
 def test_selectionner_combines_period_day_and_hour_filters():
-    snapshots = make_snapshots()
-    period = Period(1, snapshots[0].timestamp, snapshots[-1].timestamp, 2)
+    releves = creer_releves()
+    periode = Period(1, releves[0].timestamp, releves[-1].timestamp, 2)
 
-    selected = query.selectionner(
-        snapshots, [period], query_args(period=[1], days=["mon"], hours="8-9")
+    selection = query.selectionner(
+        releves,
+        [periode],
+        creer_arguments_requete(period=[1], days=["mon"], hours="8-9"),
     )
 
-    assert selected == snapshots[:1]
+    assert selection == releves[:1]
 
 
 def test_calculer_excludes_out_of_service_from_rates_and_sorts_stations():
-    result = query.calculer(make_snapshots(), ["avg_bikes", "empty_rate"], "station", None)
+    resultats = query.calculer(creer_releves(), ["avg_bikes", "empty_rate"], "station", None)
 
-    assert result["001"]["avg_bikes"] == 1
-    assert result["001"]["empty_rate"] == 0.5
-    assert result["002"]["empty_rate"] is None
-    assert query.trier(result, ["avg_bikes"], "station", 1)[0][0] == "002"
+    assert resultats["001"]["avg_bikes"] == 1
+    assert resultats["001"]["empty_rate"] == 0.5
+    assert resultats["002"]["empty_rate"] is None
+    assert query.trier(resultats, ["avg_bikes"], "station", 1)[0][0] == "002"
     assert query.formater_valeur("empty_rate", 0.5) == "50 %"
     assert query.formater_valeur("avg_bikes", None) == "—"
 
@@ -73,6 +75,6 @@ def test_calculer_excludes_out_of_service_from_rates_and_sorts_stations():
 def test_selectionner_rejects_unknown_period_and_bad_date():
     with pytest.raises(UsageError, match="inconnue"):
         query.selectionner([], [Period(1, datetime(2026, 1, 1), datetime(2026, 1, 1), 1)],
-                           query_args(period=[2]))
+                           creer_arguments_requete(period=[2]))
     with pytest.raises(UsageError, match="Date invalide"):
-        query.selectionner([], [], query_args(date="bad-date"))
+        query.selectionner([], [], creer_arguments_requete(date="bad-date"))
